@@ -1,6 +1,7 @@
 import {
   LESSON_DURATIONS,
   MAX_BASE_PRICE_MINOR,
+  MAX_TRIAL_MINUTES,
   TUTOR_PROFILE_STATUSES,
 } from "@mschools/constants";
 import { z } from "zod";
@@ -50,10 +51,19 @@ export const serviceSchema = z.strictObject({
   isActive: z.boolean(),
   durations: z
     .array(
-      z.strictObject({
-        durationMinutes: z.literal(LESSON_DURATIONS, "Choose a lesson length"),
-        basePriceMinor: basePriceSchema,
-      }),
+      z
+        .strictObject({
+          durationMinutes: z.literal(LESSON_DURATIONS, "Choose a lesson length"),
+          basePriceMinor: basePriceSchema,
+        })
+        .refine(
+          ({ durationMinutes, basePriceMinor }) =>
+            basePriceMinor > 0 || durationMinutes <= MAX_TRIAL_MINUTES,
+          {
+            error: `Only a trial of up to ${MAX_TRIAL_MINUTES} minutes can be free`,
+            path: ["basePriceMinor"],
+          },
+        ),
     )
     .min(1, "Offer at least one lesson length")
     .refine(

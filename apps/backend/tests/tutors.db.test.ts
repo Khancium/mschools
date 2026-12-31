@@ -344,6 +344,7 @@ describe("services and prices", () => {
     { durations: [] },
     { durations: [{ durationMinutes: 60, basePriceMinor: 19.99 }] },
     { durations: [{ durationMinutes: 60, basePriceMinor: -1 }] },
+    { durations: [{ durationMinutes: 45, basePriceMinor: 0 }] },
     { durations: [{ durationMinutes: 61, basePriceMinor: 100 }] },
     {
       durations: [
@@ -442,9 +443,20 @@ describe("tutor search", () => {
     await addService(tutor, { durations: [{ durationMinutes: 30, basePriceMinor: 1000 }] });
     const { data, meta } = await call<TutorCard[]>(null, "GET", "/tutors?pageSize=100");
     expect(data.filter((card) => card.slug === slug)).toMatchObject([
-      { fromPriceMinor: 1150, currency: "USD" },
+      { fromPriceMinor: 1150, offersTrial: false, currency: "USD" },
     ]);
     expect(meta.total).toBe(data.length);
+  });
+
+  it("allows free trials of up to 30 minutes and leaves them out of the lowest price", async () => {
+    const card = async () => {
+      const { data } = await call<TutorCard[]>(null, "GET", "/tutors?pageSize=100");
+      return data.find(({ slug }) => slug === `tutor-${tutor}`);
+    };
+    await addService(tutor, { durations: [{ durationMinutes: 30, basePriceMinor: 0 }] });
+    expect(await card()).toMatchObject({ fromPriceMinor: null, offersTrial: true });
+    await addService(tutor);
+    expect(await card()).toMatchObject({ fromPriceMinor: 2300, offersTrial: true });
   });
 
   it("filters by name, language, specialization and category", async () => {

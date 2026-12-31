@@ -514,6 +514,8 @@ A new table needs its own grant and policy for `mschools_api` in the same migrat
 | -------------------------------------------- | -------------------------------------------------------------------- |
 | Tutor confirmation                           | None. Bookings are confirmed automatically                           |
 | Launch currency                              | USD                                                                  |
+| Free lessons                                 | Only trials of up to 30 minutes                                      |
+| Minimum age of tutors                        | 18                                                                   |
 | Date of birth on applications                | Mandatory on submission                                              |
 | Documents of rejected applicants             | Kept indefinitely, unless the account is deleted                     |
 | Account deletion                             | Erases application data and documents                                |

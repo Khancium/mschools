@@ -29,7 +29,8 @@ const cardFields = {
 };
 const tutorCardSchema = z.object({
   ...cardFields,
-  fromPriceMinor: z.number(),
+  fromPriceMinor: z.number().nullable(),
+  offersTrial: z.boolean(),
   currency: z.string(),
 }) satisfies z.ZodType<TutorCard>;
 

@@ -1,12 +1,11 @@
 import type { PublicService } from "@mschools/types";
-import { formatMoney } from "@mschools/validation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/avatar";
 import { Card } from "@/components/ui/card";
 import { Facts } from "@/components/ui/table";
-import { languageLevelLabel, qualificationTypeLabel } from "@/lib/labels";
+import { languageLevelLabel, priceLabel, qualificationTypeLabel } from "@/lib/labels";
 import { getPublicTutor } from "@/lib/public-api";
 
 interface Props {
@@ -114,7 +113,7 @@ function Service({ service }: { service: PublicService }) {
         {service.durations.map(({ id, durationMinutes, studentPriceMinor }) => (
           <li key={id} className="rounded-md border px-3 py-1">
             {durationMinutes} minutes:{" "}
-            <strong>{formatMoney(studentPriceMinor, service.currency)}</strong>
+            <strong>{priceLabel(studentPriceMinor, service.currency)}</strong>
           </li>
         ))}
       </ul>

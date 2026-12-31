@@ -1,6 +1,6 @@
 "use client";
 
-import { LESSON_DURATIONS } from "@mschools/constants";
+import { LESSON_DURATIONS, MAX_TRIAL_MINUTES } from "@mschools/constants";
 import type { ServiceCategory, TutorService } from "@mschools/types";
 import {
   basePriceSchema,
@@ -90,8 +90,15 @@ function ServiceCard({ tutorId, service, category, onEdit }: ServiceCardProps) {
       <ul className="grid gap-1 text-sm">
         {durations.map((item) => (
           <li key={item.id}>
-            {item.durationMinutes} minutes: you receive {formatMoney(item.basePriceMinor, currency)}
-            , students pay <strong>{formatMoney(item.studentPriceMinor, currency)}</strong>
+            {item.durationMinutes} minutes:{" "}
+            {item.basePriceMinor === 0 ? (
+              "free trial"
+            ) : (
+              <>
+                you receive {formatMoney(item.basePriceMinor, currency)}, students pay{" "}
+                <strong>{formatMoney(item.studentPriceMinor, currency)}</strong>
+              </>
+            )}
           </li>
         ))}
       </ul>
@@ -183,6 +190,9 @@ function ServiceForm({ tutorId, categories, service, onClose }: ServiceFormProps
         <legend className="mb-1.5 text-sm font-medium">
           Lesson lengths and your prices in USD
         </legend>
+        <p className="text-sm text-muted-foreground">
+          Enter 0 for a free trial. A trial can last up to {MAX_TRIAL_MINUTES} minutes.
+        </p>
         {LESSON_DURATIONS.map((minutes) => (
           <DurationPrice
             key={minutes}
@@ -254,7 +264,7 @@ function DurationPrice({ minutes, price, error, onChange }: DurationPriceProps) 
             error={error}
             onChange={(event) => onChange(event.target.value)}
           />
-          <StudentPrice price={price} />
+          <StudentPrice price={price} minutes={minutes} />
         </>
       )}
     </div>
@@ -262,7 +272,7 @@ function DurationPrice({ minutes, price, error, onChange }: DurationPriceProps) 
 }
 
 /** Asks the backend, which is the only place that calculates the markup. */
-function StudentPrice({ price }: { price: string }) {
+function StudentPrice({ price, minutes }: { price: string; minutes: number }) {
   const [settled, setSettled] = useState(price);
   useEffect(() => {
     const timer = setTimeout(() => setSettled(price), 300);
@@ -277,7 +287,11 @@ function StudentPrice({ price }: { price: string }) {
   return (
     <p className="flex h-9 items-center text-sm text-muted-foreground">
       {data && settled === price && (
-        <>Students pay {formatMoney(data.studentPriceMinor, data.currency)}</>
+        <>
+          {minor === 0
+            ? minutes <= MAX_TRIAL_MINUTES && "Free trial"
+            : `Students pay ${formatMoney(data.studentPriceMinor, data.currency)}`}
+        </>
       )}
     </p>
   );

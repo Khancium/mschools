@@ -260,12 +260,16 @@ export interface TutorCard {
   experienceYears: number | null;
   languagesTaught: TaughtLanguage[];
   specializations: string[];
-  /** The lowest student price of any active service. */
-  fromPriceMinor: number;
+  /** The lowest student price of a paid lesson, or null if only trials are offered. */
+  fromPriceMinor: number | null;
+  offersTrial: boolean;
   currency: string;
 }
 
-export interface PublicTutor extends Omit<TutorCard, "fromPriceMinor" | "currency"> {
+export interface PublicTutor extends Omit<
+  TutorCard,
+  "fromPriceMinor" | "offersTrial" | "currency"
+> {
   city: string | null;
   biography: string | null;
   methodology: string | null;

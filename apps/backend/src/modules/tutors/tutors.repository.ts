@@ -83,9 +83,11 @@ export async function listTutors(
       tutorId: tutorServices.tutorId,
       // One currency at launch, so prices are comparable.
       currency: sql<string>`min(${tutorServices.currency})`.as("currency"),
-      fromBaseMinor: sql<number>`min(${serviceDurations.basePriceMinor})`
+      // Free lessons are trials, and do not count as the lowest price.
+      fromBaseMinor: sql<number | null>`min(nullif(${serviceDurations.basePriceMinor}, 0))`
         .mapWith(Number)
         .as("from_base_minor"),
+      offersTrial: sql<boolean>`bool_or(${serviceDurations.basePriceMinor} = 0)`.as("offers_trial"),
     })
     .from(tutorServices)
     .innerJoin(
@@ -137,6 +139,7 @@ export async function listTutors(
         ...publicColumns,
         currency: offers.currency,
         fromBaseMinor: offers.fromBaseMinor,
+        offersTrial: offers.offersTrial,
       })
       .from(tutorProfiles)
       .innerJoin(users, eq(users.id, tutorProfiles.userId))
@@ -167,7 +170,10 @@ export async function listTutors(
         ...row,
         languagesTaught,
         specializations: names,
-        fromPriceMinor: calculatePrice(fromBaseMinor, markupBps).studentPriceMinor,
+        fromPriceMinor:
+          fromBaseMinor === null
+            ? null
+            : calculatePrice(fromBaseMinor, markupBps).studentPriceMinor,
       };
     }),
     total: counted[0]?.total ?? 0,

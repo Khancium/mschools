@@ -65,9 +65,16 @@ test("a tutor edits and deletes a service, and hides the profile", async ({ page
   await page.getByRole("link", { name: "Services" }).click();
   await page.getByRole("button", { name: "Edit Business English" }).click();
   await expect(page.getByLabel("Price for 45 min")).toHaveValue("19.99");
+  await page.getByLabel("15 minutes").check();
+  await page.getByLabel("Price for 15 min").fill("0");
+  await expect(page.getByText("Free trial", { exact: true })).toBeVisible();
+  await page.getByLabel("Price for 45 min").fill("0");
+  await page.getByRole("button", { name: "Save service" }).click();
+  await expect(page.getByText("Only a trial of up to 30 minutes can be free")).toBeVisible();
   await page.getByLabel("Price for 45 min").fill("30");
   await page.getByRole("button", { name: "Save service" }).click();
   await expect(page.getByText("you receive $30.00, students pay $34.50")).toBeVisible();
+  await expect(page.getByText("15 minutes: free trial")).toBeVisible();
   await page.getByRole("button", { name: "Delete Business English" }).click();
   await expect(page.getByRole("heading", { name: "Business English" })).toHaveCount(0);
 

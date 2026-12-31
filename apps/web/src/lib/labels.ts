@@ -1,3 +1,4 @@
+import { formatMoney } from "@mschools/validation";
 import type {
   AccountStatus,
   DocumentType,
@@ -71,3 +72,7 @@ export const tutorStatusLabel: Record<TutorProfileStatus, string> = {
   HIDDEN: "Hidden",
   SUSPENDED: "Suspended",
 };
+
+/** Only trial lessons are free. */
+export const priceLabel = (minor: number, currency: string) =>
+  minor === 0 ? "Free trial" : formatMoney(minor, currency);

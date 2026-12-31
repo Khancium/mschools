@@ -79,7 +79,7 @@ A draft may be incomplete. Submitting checks everything, including a CV and a da
 
 A tutor appears in the search once the account and the profile are active and at least one service is active. The public profile leaves out contact details, private qualifications and the tutor's own prices.
 
-A service has one base price for each lesson length. The backend adds the markup from `pricing.markup_bps`, 15% by default, and rounds to a whole cent with halves rounded up. A request that contains a student price or a currency is rejected. Removing a lesson length switches it off, so existing bookings stay valid.
+A service has one base price for each lesson length. The backend adds the markup from `pricing.markup_bps`, 15% by default, and rounds to a whole cent with halves rounded up. A request that contains a student price or a currency is rejected. A price of 0 is a free trial, and only lessons of up to 30 minutes can have it. Removing a lesson length switches it off, so existing bookings stay valid.
 
 ## Files
 

@@ -112,10 +112,15 @@ function Result({ tutor }: { tutor: TutorCard }) {
         </p>
         <p className="text-muted-foreground">{tutor.specializations.join(", ")}</p>
       </div>
-      <p className="text-sm">
-        from{" "}
-        <strong className="text-lg">{formatMoney(tutor.fromPriceMinor, tutor.currency)}</strong>
-      </p>
+      <div className="grid gap-1 text-sm">
+        {tutor.fromPriceMinor !== null && (
+          <p>
+            from{" "}
+            <strong className="text-lg">{formatMoney(tutor.fromPriceMinor, tutor.currency)}</strong>
+          </p>
+        )}
+        {tutor.offersTrial && <p>Free trial</p>}
+      </div>
     </li>
   );
 }
