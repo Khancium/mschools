@@ -483,6 +483,13 @@ No tables are proposed for these. The integration points are:
 - Video sessions and attendance will reference `bookings.id`.
 - Payment state will have its own tables. It will not be added to `booking_status`.
 
+The backend holds the parameters of a future video service in `apps/backend/src/modules/video/video-provider.ts`. It is a contract only: nothing implements or calls it, and no page shows a meeting link. To add a service later:
+
+1. Write a `VideoProvider` for the chosen service, with its keys in the environment.
+2. Add a migration with `video_sessions` (one for each booking, with the provider's name and session ID) and `video_attendance`.
+3. Create the session after a booking is confirmed, and close it after a cancellation. Do both outside the booking transaction, so an outage of the service never blocks a booking.
+4. Add an endpoint under `/bookings/:id` that gives the student and the tutor a personal, short-lived link.
+
 ## 10. Migration strategy
 
 1. Define tables in `database/schema`, one file per section 4 area. Generate SQL with `drizzle-kit generate` and commit it under `database/migrations`.
@@ -515,6 +522,7 @@ A new table needs its own grant and policy for `mschools_api` in the same migrat
 | Launch currency                              | USD                                                                  |
 | Free lessons                                 | Only trials of up to 30 minutes                                      |
 | Trials per student                           | One with each tutor. Cancelled trials do not count                   |
+| Place of the lesson                          | Not shown yet. Only the parameters for a future video service exist  |
 | Lesson start times                           | Full and half hours of the tutor's clock                             |
 | Minimum age of tutors                        | 18                                                                   |
 | Date of birth on applications                | Mandatory on submission                                              |
