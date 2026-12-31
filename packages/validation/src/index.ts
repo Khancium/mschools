@@ -1,29 +1,20 @@
 import { ACCOUNT_STATUSES, ROLES } from "@mschools/constants";
 import { z } from "zod";
-import { countryCodeSchema, fullNameSchema, paginationQuerySchema, phoneSchema } from "./common.js";
+import {
+  countryCodeSchema,
+  fullNameSchema,
+  paginationQuerySchema,
+  phoneSchema,
+  timeZoneSchema,
+} from "./common.js";
 
 export * from "./applications.js";
+export * from "./bookings.js";
 export * from "./money.js";
 export * from "./tutors.js";
-export { type PaginationQuery, paginationQuerySchema } from "./common.js";
+export { type PaginationQuery, paginationQuerySchema, timeZoneSchema } from "./common.js";
 
 export const uuidSchema = z.uuid();
-
-function isIanaTimeZone(value: string): boolean {
-  // Intl also accepts fixed offsets such as "+05:00", which carry no DST rules.
-  if (/^[+-]/.test(value)) return false;
-  try {
-    new Intl.DateTimeFormat("en", { timeZone: value });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export const timeZoneSchema = z
-  .string()
-  .min(1)
-  .refine(isIanaTimeZone, { error: "Must be an IANA time zone, for example Asia/Karachi" });
 
 /** ISO 4217 code format. Which currencies are supported is a backend decision. */
 export const currencyCodeSchema = z.string().regex(/^[A-Z]{3}$/);

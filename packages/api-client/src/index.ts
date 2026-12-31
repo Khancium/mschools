@@ -1,5 +1,8 @@
 import type {
   AdminOverview,
+  Booking,
+  BookingSummary,
+  TutorAvailability,
   PriceQuote,
   PublicTutor,
   ServiceCategory,
@@ -27,6 +30,14 @@ import type {
 } from "@mschools/types";
 import type {
   ApplicationListQuery,
+  AdminBookingListQuery,
+  AvailabilityExceptionInput,
+  AvailabilityInput,
+  BookingListQuery,
+  CancelBookingInput,
+  CreateBookingInput,
+  NoShowInput,
+  SlotQuery,
   ServiceInput,
   TutorListQuery,
   TutorProfileInput,
@@ -148,6 +159,8 @@ export function createApiClient(options: ApiClientOptions) {
 
   const tutorProfile = (id: string) => `/tutor-profiles/${encodeURIComponent(id)}`;
 
+  const booking = (id: string) => `/bookings/${encodeURIComponent(id)}`;
+
   return {
     request,
     health: () => data<HealthStatus>("/health"),
@@ -157,6 +170,33 @@ export function createApiClient(options: ApiClientOptions) {
     serviceCategories: () => data<ServiceCategory[]>("/service-categories"),
     quote: (basePriceMinor: number) =>
       data<PriceQuote>(`/pricing/quote${toQuery({ basePriceMinor })}`),
+
+    availability: (tutorId: string) =>
+      data<TutorAvailability>(`${tutorProfile(tutorId)}/availability`),
+    saveAvailability: (tutorId: string, body: AvailabilityInput) =>
+      data<TutorAvailability>(`${tutorProfile(tutorId)}/availability`, { method: "PUT", body }),
+    addException: (tutorId: string, body: AvailabilityExceptionInput) =>
+      data<TutorAvailability>(`${tutorProfile(tutorId)}/availability-exceptions`, {
+        method: "POST",
+        body,
+      }),
+    removeException: (tutorId: string, exceptionId: string) =>
+      data<TutorAvailability>(
+        `${tutorProfile(tutorId)}/availability-exceptions/${encodeURIComponent(exceptionId)}`,
+        { method: "DELETE" },
+      ),
+
+    /** Start times that can be booked. */
+    slots: (query: SlotQuery) => data<string[]>(`/slots${toQuery(query)}`),
+    book: (body: CreateBookingInput) => data<Booking>("/bookings", { method: "POST", body }),
+    bookings: (query: Partial<BookingListQuery> = {}) =>
+      request<ApiPage<BookingSummary>>(`/bookings${toQuery(query)}`),
+    booking: (id: string) => data<Booking>(booking(id)),
+    cancelBooking: (id: string, body: CancelBookingInput) =>
+      data<Booking>(`${booking(id)}/cancel`, { method: "POST", body }),
+    completeBooking: (id: string) => data<Booking>(`${booking(id)}/complete`, { method: "POST" }),
+    reportNoShow: (id: string, party: NoShowInput["party"]) =>
+      data<Booking>(`${booking(id)}/no-show`, { method: "POST", body: { party } }),
 
     /** Public tutor pages. */
     tutors: (query: Partial<TutorListQuery> = {}) =>
@@ -223,6 +263,8 @@ export function createApiClient(options: ApiClientOptions) {
 
     admin: {
       overview: () => data<AdminOverview>("/admin/overview"),
+      bookings: (query: Partial<AdminBookingListQuery> = {}) =>
+        request<ApiPage<BookingSummary>>(`/admin/bookings${toQuery(query)}`),
       applications: (query: Partial<ApplicationListQuery> = {}) =>
         request<ApiPage<ApplicationSummary>>(`/admin/applications${toQuery(query)}`),
       application: (id: string) =>

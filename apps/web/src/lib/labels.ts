@@ -1,6 +1,9 @@
 import { formatMoney } from "@mschools/validation";
 import type {
   AccountStatus,
+  BookingCancellationReason,
+  BookingParty,
+  BookingStatus,
   DocumentType,
   LanguageLevel,
   QualificationType,
@@ -76,3 +79,28 @@ export const tutorStatusLabel: Record<TutorProfileStatus, string> = {
 /** Only trial lessons are free. */
 export const priceLabel = (minor: number, currency: string) =>
   minor === 0 ? "Free trial" : formatMoney(minor, currency);
+
+export const bookingStatusLabel: Record<BookingStatus, string> = {
+  DRAFT: "Draft",
+  PENDING_CONFIRMATION: "Waiting for confirmation",
+  CONFIRMED: "Confirmed",
+  CANCELLED_BY_STUDENT: "Cancelled by the student",
+  CANCELLED_BY_TUTOR: "Cancelled by the tutor",
+  CANCELLED_BY_ADMIN: "Cancelled by an administrator",
+  COMPLETED: "Completed",
+  NO_SHOW: "Missed",
+  EXPIRED: "Expired",
+};
+
+export const cancellationReasonLabel: Record<BookingCancellationReason, string> = {
+  SCHEDULE_CONFLICT: "Schedule conflict",
+  ILLNESS: "Illness",
+  DISPUTE: "Dispute",
+  POLICY: "Platform rules",
+  OTHER: "Other",
+};
+
+export const bookingPartyLabel: Record<BookingParty, string> = {
+  STUDENT: "Student",
+  TUTOR: "Tutor",
+};

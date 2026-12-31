@@ -1,4 +1,8 @@
 import type {
+  AvailabilityExceptionType,
+  BookingCancellationReason,
+  BookingParty,
+  BookingStatus,
   AccountStatus,
   DocumentType,
   LanguageLevel,
@@ -7,7 +11,11 @@ import type {
   TutorApplicationStatus,
   TutorProfileStatus,
 } from "@mschools/constants";
-import type { ApplicationContent, TutorProfileInput } from "@mschools/validation";
+import type {
+  ApplicationContent,
+  AvailabilityInput,
+  TutorProfileInput,
+} from "@mschools/validation";
 
 export type {
   AccountStatus,
@@ -282,4 +290,56 @@ export interface PublicTutor extends Omit<
     completedOn: string | null;
   }[];
   services: PublicService[];
+}
+
+export interface AvailabilityException {
+  id: string;
+  type: AvailabilityExceptionType;
+  startsAt: string;
+  endsAt: string;
+  reason: string | null;
+}
+
+/** Exceptions that are over are left out. */
+export interface TutorAvailability extends AvailabilityInput {
+  exceptions: AvailabilityException[];
+}
+
+export interface BookingSummary {
+  id: string;
+  bookingNumber: number;
+  status: BookingStatus;
+  startsAt: string;
+  endsAt: string;
+  durationMinutes: number;
+  serviceTitle: string;
+  studentName: string;
+  tutorName: string;
+}
+
+export interface BookingEvent {
+  id: string;
+  toStatus: BookingStatus;
+  /** Null for the system. */
+  actorName: string | null;
+  createdAt: string;
+}
+
+export interface Booking extends BookingSummary {
+  /** How the signed-in user relates to the booking. */
+  viewer: BookingParty | "ADMIN";
+  tutorSlug: string;
+  studentNote: string | null;
+  currency: string;
+  studentPriceMinor: number;
+  /** What the tutor receives. Null for the student. */
+  basePriceMinor: number | null;
+  cancellationReason: BookingCancellationReason | null;
+  cancellationNote: string | null;
+  noShowParty: BookingParty | null;
+  /** The last moment at which the student or tutor can cancel. */
+  cancelUntil: string;
+  /** What the signed-in user can do now, decided by the backend. */
+  actions: { cancel: boolean; complete: boolean; reportNoShow: boolean };
+  events: BookingEvent[];
 }

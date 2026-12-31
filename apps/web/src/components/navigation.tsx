@@ -38,16 +38,19 @@ export function Navigation({ account }: { account: CurrentAccount }) {
   const links = [
     { href: "/tutors", label: "Find a tutor" },
     { href: "/dashboard", label: "Dashboard" },
+    { href: "/bookings", label: "Lessons" },
     { href: "/profile", label: "Profile" },
     ...(account.roles.includes("TUTOR")
       ? [
           { href: "/teaching/profile", label: "Tutor profile" },
           { href: "/teaching/services", label: "Services" },
+          { href: "/teaching/availability", label: "Availability" },
         ]
       : []),
     ...(isOrdinaryUser ? [{ href: "/apply", label: "Become a tutor" }] : []),
     ...(can("report.view") ? [{ href: "/admin", label: "Admin" }] : []),
     ...(can("application.review") ? [{ href: "/admin/applications", label: "Applications" }] : []),
+    ...(can("report.view") ? [{ href: "/admin/bookings", label: "Bookings" }] : []),
     ...(can("user.manage") ? [{ href: "/admin/users", label: "Users" }] : []),
     ...(can("settings.manage") ? [{ href: "/admin/settings", label: "Settings" }] : []),
     ...(can("audit.view") ? [{ href: "/admin/audit", label: "Audit log" }] : []),
