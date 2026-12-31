@@ -1,45 +1,23 @@
-import { randomUUID } from "node:crypto";
-import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Client, type QueryResult } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createDatabase } from "../client.ts";
-import { devIds, seedDevelopment } from "../seeds/development.ts";
+import { seedDevelopment } from "../seeds/development.ts";
 import { seedReference } from "../seeds/reference.ts";
+import { createTestDatabase, devIds, type TestDatabase } from "../testing.ts";
 
-// Deliberately ignores DATABASE_URL, so tests can never touch a configured database.
-const serverUrl =
-  process.env.TEST_DATABASE_URL ?? "postgres://postgres:postgres@127.0.0.1:54329/postgres";
-const databaseName = `mschools_test_${randomUUID().replaceAll("-", "")}`;
-const testUrl = new URL(serverUrl);
-testUrl.pathname = `/${databaseName}`;
-
-const server = new Client({ connectionString: serverUrl });
-let database: ReturnType<typeof createDatabase>;
+let database: TestDatabase;
 let client: Client;
 let other: Client;
 
 beforeAll(async () => {
-  await server.connect();
-  await server.query(`create database ${databaseName}`);
-  // Stand-ins for the client roles that Supabase provides.
-  for (const role of ["anon", "authenticated"]) {
-    await server.query(
-      `do $$ begin create role ${role} nologin; exception when duplicate_object then null; end $$`,
-    );
-  }
-  database = createDatabase(testUrl.href);
-  await migrate(database.db, { migrationsFolder: "./migrations" });
-  await seedReference(database.db);
-  await seedDevelopment(database.db);
-  client = new Client({ connectionString: testUrl.href });
-  other = new Client({ connectionString: testUrl.href });
+  database = await createTestDatabase();
+  client = new Client({ connectionString: database.url });
+  other = new Client({ connectionString: database.url });
   await Promise.all([client.connect(), other.connect()]);
 }, 60_000);
 
 afterAll(async () => {
-  await Promise.all([client?.end(), other?.end(), database?.close()]);
-  await server.query(`drop database if exists ${databaseName} with (force)`);
-  await server.end();
+  await Promise.all([client?.end(), other?.end()]);
+  await database?.close();
 });
 
 /** Runs in a transaction that is always rolled back. Deferred checks run first. */

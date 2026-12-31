@@ -21,7 +21,9 @@
     "db:migrate": "pnpm --filter @mschools/database migrate",
     "db:seed": "pnpm --filter @mschools/database seed",
     "db:seed:dev": "pnpm --filter @mschools/database seed:dev",
-    "db:test": "pnpm --filter @mschools/database test:db"
+    "db:test": "turbo run test:db",
+    "db:api-login": "pnpm --filter @mschools/database setup:api-login",
+    "db:grant-super-admin": "pnpm --filter @mschools/database grant:super-admin"
   },
   "devDependencies": {
     "prettier": "^3.10.3",

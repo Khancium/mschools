@@ -4,15 +4,20 @@ One Fastify backend serves the web application and the future Android and iOS ap
 
 ## Implemented endpoints
 
-| Method | Path             | Access | Response                                    |
-| ------ | ---------------- | ------ | ------------------------------------------- |
-| GET    | `/api/v1/health` | Public | `200` with `{ "data": { "status": "ok" } }` |
+| Method | Path                   | Access    | Response                                              |
+| ------ | ---------------------- | --------- | ----------------------------------------------------- |
+| GET    | `/api/v1/health`       | Public    | The process is running                                |
+| GET    | `/api/v1/health/ready` | Public    | The database is reachable, otherwise `503`            |
+| GET    | `/api/v1/openapi.json` | Public    | OpenAPI description, generated from the route schemas |
+| GET    | `/api/v1/auth/me`      | Signed in | Account ID, email, roles and permissions              |
 
-The health endpoint shows that the process is running. It does not check the database.
+Import `openapi.json` into Postman or Bruno to try the API.
 
-## Conventions for later endpoints
+## Authentication
 
-These are implemented in Phase 2.
+Clients sign in with Supabase Auth and send its access token to the backend. The backend checks the signature against the project's public keys, along with the issuer, audience and expiry. Only asymmetric signing keys (ES256 or RS256) are accepted, so the Supabase project must not use the legacy shared JWT secret.
+
+## Conventions
 
 - Requests and responses are JSON. Field names are `camelCase`.
 - Authentication uses `Authorization: Bearer <Supabase access token>`.
@@ -32,22 +37,32 @@ These are implemented in Phase 2.
 | 403    | Not permitted, or account not active                               |
 | 404    | Not found, or hidden from the caller                               |
 | 409    | Conflict, such as a slot already taken or an invalid status change |
-| 429    | Too many requests                                                  |
 | 500    | Unexpected error, without internal details                         |
+| 503    | The database or the sign-in service is unavailable                 |
+
+Common error codes:
+
+| Code                     | Meaning                                   |
+| ------------------------ | ----------------------------------------- |
+| `VALIDATION_ERROR`       | Invalid input. `details` lists each field |
+| `UNAUTHENTICATED`        | Missing, invalid or expired token         |
+| `ACCOUNT_NOT_REGISTERED` | Valid token, but no mschools account yet  |
+| `ACCOUNT_INACTIVE`       | Suspended or deactivated account          |
+| `FORBIDDEN`              | Missing permission                        |
+| `CONFLICT`               | Conflicts with an existing record         |
 
 ## Planned endpoint groups
 
 Endpoints are documented here as each phase adds them.
 
-| Group                                | Phase |
-| ------------------------------------ | ----- |
-| `/auth`                              | 2     |
-| `/users`, `/profiles`, `/superadmin` | 3     |
-| `/applications`, `/admin`            | 4     |
-| `/tutors`, `/services`               | 5     |
-| `/availability`, `/bookings`         | 6     |
-| `/courses`, `/enrollments`           | 7     |
-| `/notifications`                     | 8     |
+| Group                                              | Phase |
+| -------------------------------------------------- | ----- |
+| Registration, `/users`, `/profiles`, `/superadmin` | 3     |
+| `/applications`, `/admin`                          | 4     |
+| `/tutors`, `/services`                             | 5     |
+| `/availability`, `/bookings`                       | 6     |
+| `/courses`, `/enrollments`                         | 7     |
+| `/notifications`                                   | 8     |
 
 ## Shared client
 

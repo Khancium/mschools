@@ -1,3 +1,5 @@
+import type { Role } from "@mschools/constants";
+
 export type {
   BookingStatus,
   CourseStatus,
@@ -30,4 +32,11 @@ export interface ApiErrorBody {
 
 export interface HealthStatus {
   status: "ok";
+}
+
+export interface CurrentAccount {
+  id: string;
+  email: string | null;
+  roles: Role[];
+  permissions: string[];
 }

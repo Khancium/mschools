@@ -1,6 +1,6 @@
 # mschools roles and permissions
 
-**Status:** the roles and permissions are seeded in the database. Enforcement is implemented in Phase 2. The tables are described in [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
+**Status:** roles and permissions are seeded in the database. The backend has the authentication, permission and ownership checks; each phase applies them to its own endpoints. The tables are described in [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
 
 ## Role model
 
@@ -60,6 +60,8 @@
 5. **State:** check that the requested status transition is allowed.
 
 Hiding something in a client is never authorization.
+
+In code, a protected route uses `onRequest: [app.authenticate, requirePermission("...")]`. The handler then calls `assertOwner` for permissions marked **Own**, or `assertOwnerOrAdmin` where admins also have access. Roles and permissions are read on every request, so a suspension or role change applies immediately.
 
 ## Audited actions
 

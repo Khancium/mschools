@@ -11,6 +11,7 @@ pnpm install
 cp .env.example .env
 pnpm db:up
 pnpm db:migrate
+pnpm db:api-login
 pnpm db:seed:dev
 pnpm dev
 ```
@@ -18,22 +19,24 @@ pnpm dev
 - Web: http://localhost:3000
 - API: http://localhost:4000/api/v1/health
 
-The defaults in `.env.example` use the local Docker database. No Supabase project is needed yet.
+The defaults in `.env.example` use the local Docker database. The backend also needs `SUPABASE_URL`, because it verifies sign-in tokens with that project's public keys.
 
 ## Commands
 
-| Command                                                  | Purpose                                                 |
-| -------------------------------------------------------- | ------------------------------------------------------- |
-| `pnpm dev`                                               | Run the web app, the backend and package watchers       |
-| `pnpm check`                                             | Lint, type-check, test and build everything             |
-| `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` | Run one check                                           |
-| `pnpm format`                                            | Format the code                                         |
-| `pnpm db:up`, `pnpm db:down`                             | Start or stop the local database                        |
-| `pnpm db:generate`                                       | Generate a migration from schema changes                |
-| `pnpm db:migrate`                                        | Apply migrations to `DATABASE_DIRECT_URL`               |
-| `pnpm db:seed`                                           | Add reference data. Safe to rerun                       |
-| `pnpm db:seed:dev`                                       | Also add sample data. Local databases only              |
-| `pnpm db:test`                                           | Test the migrations and constraints. Needs `pnpm db:up` |
+| Command                                                  | Purpose                                                                     |
+| -------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `pnpm dev`                                               | Run the web app, the backend and package watchers                           |
+| `pnpm check`                                             | Lint, type-check, test and build everything                                 |
+| `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` | Run one check                                                               |
+| `pnpm format`                                            | Format the code                                                             |
+| `pnpm db:up`, `pnpm db:down`                             | Start or stop the local database                                            |
+| `pnpm db:generate`                                       | Generate a migration from schema changes                                    |
+| `pnpm db:migrate`                                        | Apply migrations to `DATABASE_DIRECT_URL`                                   |
+| `pnpm db:api-login`                                      | Let the backend's database role sign in with the password in `DATABASE_URL` |
+| `pnpm db:seed`                                           | Add reference data. Safe to rerun                                           |
+| `pnpm db:seed:dev`                                       | Also add sample data. Local databases only                                  |
+| `pnpm db:grant-super-admin <email>`                      | Make a registered account the first superadmin. Works once                  |
+| `pnpm db:test`                                           | Run the database and API integration tests. Needs `pnpm db:up`              |
 
 Add `--filter @mschools/backend` after `pnpm` to run a workspace's own script.
 
