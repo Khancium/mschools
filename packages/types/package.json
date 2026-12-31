@@ -16,7 +16,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@mschools/constants": "workspace:*"
+    "@mschools/constants": "workspace:*",
+    "@mschools/validation": "workspace:*"
   },
   "devDependencies": {
     "@mschools/config": "workspace:*",

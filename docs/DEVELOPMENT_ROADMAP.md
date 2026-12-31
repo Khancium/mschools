@@ -6,9 +6,9 @@ Phases run in order. Each one is reported and approved before the next begins. F
 | ----- | ------------------------------------- | --------------------------------------- |
 | 0     | Project foundation                    | Done                                    |
 | 1     | Database architecture                 | Done                                    |
-| 2     | Backend foundation and authentication | Done, awaiting merge                    |
-| 3     | User management and profiles          | Implemented and tested, awaiting review |
-| 4     | Tutor applications and administration | Not started                             |
+| 2     | Backend foundation and authentication | Done                                    |
+| 3     | User management and profiles          | Done                                    |
+| 4     | Tutor applications and administration | Implemented and tested, awaiting review |
 | 5     | Tutor profiles and services           | Not started                             |
 | 6     | Scheduling and booking                | Not started                             |
 | 7     | Courses and learning management       | Not started                             |
@@ -20,9 +20,7 @@ Payments and video conferencing are outside the initial release.
 
 ## Next
 
-1. In Supabase, allow the web application's address under Authentication > URL Configuration.
-2. After the owner registers, run `pnpm db:grant-super-admin <email>`.
-3. Phase 4: tutor applications, document uploads, profile pictures, and the admin and superadmin dashboards.
+Phase 5: public tutor profiles, services with prices, and tutor search.
 
 ## Tools added later
 

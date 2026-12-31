@@ -5,9 +5,11 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { AccountArea } from "@/components/account-area";
+import { Pager } from "@/components/pager";
 import { Button } from "@/components/ui/button";
 import { InputField, SelectField } from "@/components/ui/field";
 import { Loading, Message } from "@/components/ui/message";
+import { Table } from "@/components/ui/table";
 import { api, errorMessage } from "@/lib/api";
 import { roleLabel, statusLabel } from "@/lib/labels";
 
@@ -46,7 +48,6 @@ function UserList() {
     });
   };
 
-  const pages = data ? Math.max(1, Math.ceil(data.meta.total / data.meta.pageSize)) : 1;
   return (
     <>
       <form
@@ -76,57 +77,24 @@ function UserList() {
       {!data && !error && <Loading />}
       {data && (
         <>
-          <div className="overflow-x-auto rounded-xl border">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b text-muted-foreground">
-                <tr>
-                  {["Name", "Email", "Roles", "Status"].map((heading) => (
-                    <th key={heading} scope="col" className="px-4 py-2 font-medium">
-                      {heading}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {data.data.map((user) => (
-                  <tr key={user.id} className="border-b last:border-0">
-                    <td className="px-4 py-2">
-                      <Link href={`/admin/users/${user.id}`} className="underline">
-                        {user.fullName}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-2">{user.email ?? "—"}</td>
-                    <td className="px-4 py-2">
-                      {user.roles.map((role) => roleLabel[role]).join(", ") || "—"}
-                    </td>
-                    <td className="px-4 py-2">{statusLabel[user.status]}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {data.data.length === 0 && (
-              <p className="p-4 text-sm text-muted-foreground">No users match.</p>
-            )}
-          </div>
-          <div className="flex items-center gap-3 text-sm">
-            <Button
-              variant="outline"
-              disabled={filters.page <= 1}
-              onClick={() => setFilters({ ...filters, page: filters.page - 1 })}
-            >
-              Previous
-            </Button>
-            <span>
-              Page {filters.page} of {pages}, {data.meta.total} in total
-            </span>
-            <Button
-              variant="outline"
-              disabled={filters.page >= pages}
-              onClick={() => setFilters({ ...filters, page: filters.page + 1 })}
-            >
-              Next
-            </Button>
-          </div>
+          <Table
+            headings={["Name", "Email", "Roles", "Status"]}
+            empty={data.data.length === 0 && "No users match."}
+          >
+            {data.data.map((user) => (
+              <tr key={user.id}>
+                <td>
+                  <Link href={`/admin/users/${user.id}`} className="underline">
+                    {user.fullName}
+                  </Link>
+                </td>
+                <td>{user.email ?? "—"}</td>
+                <td>{user.roles.map((role) => roleLabel[role]).join(", ") || "—"}</td>
+                <td>{statusLabel[user.status]}</td>
+              </tr>
+            ))}
+          </Table>
+          <Pager meta={data.meta} onPage={(page) => setFilters({ ...filters, page })} />
         </>
       )}
     </>

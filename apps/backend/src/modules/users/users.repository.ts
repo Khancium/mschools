@@ -12,6 +12,7 @@ import {
 import type { UserDetail, UserOverview, UserSummary } from "@mschools/types";
 import type { UserListQuery } from "@mschools/validation";
 import { and, desc, eq, exists, gt, ilike, inArray, isNull, or, sql } from "drizzle-orm";
+import { escapeLike } from "../../utils/sql.js";
 import { findAccount } from "../auth/auth.repository.js";
 
 const summaryColumns = {
@@ -35,7 +36,7 @@ export async function listUsers(
   db: Database,
   { page, pageSize, search, role, status }: UserListQuery,
 ): Promise<{ users: UserSummary[]; total: number }> {
-  const pattern = search && `%${search.replace(/[\\%_]/g, "\\$&")}%`;
+  const pattern = search && `%${escapeLike(search)}%`;
   const where = and(
     status && eq(users.status, status),
     pattern ? or(ilike(users.email, pattern), ilike(userProfiles.fullName, pattern)) : undefined,

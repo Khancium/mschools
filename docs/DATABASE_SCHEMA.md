@@ -135,24 +135,24 @@ These are deactivated instead of deleted, so existing references stay valid.
 
 **`tutor_applications`**
 
-| Column                       | Type               | Notes                            |
-| ---------------------------- | ------------------ | -------------------------------- |
-| `id`                         | uuid               | PK                               |
-| `application_number`         | bigint identity    | Unique, human-readable           |
-| `user_id`                    | uuid               | FK `users`                       |
-| `status`                     | application_status | Default `DRAFT`                  |
-| `full_name`, `city`, `phone` | text?              | Step 1                           |
-| `date_of_birth`              | date?              | Step 1. Required on submission   |
-| `country_code`               | char(2)?           | Step 1                           |
-| `photo_path`                 | text?              | Step 1                           |
-| `teaching`                   | jsonb              | Step 2. Default `{}`             |
-| `education`                  | jsonb              | Step 3. Default `[]`             |
-| `preferences`                | jsonb              | Step 5. Default `{}`             |
-| `biography`                  | text?              | Step 5                           |
-| `submitted_at`, `decided_at` | timestamptz?       |                                  |
-| `decided_by`                 | uuid?              | FK `users`                       |
-| `decision_reason`            | text?              | Shown to the applicant           |
-| `erased_at`                  | timestamptz?       | Set when personal data is erased |
+| Column                       | Type               | Notes                                               |
+| ---------------------------- | ------------------ | --------------------------------------------------- |
+| `id`                         | uuid               | PK                                                  |
+| `application_number`         | bigint identity    | Unique, human-readable                              |
+| `user_id`                    | uuid               | FK `users`                                          |
+| `status`                     | application_status | Default `DRAFT`                                     |
+| `full_name`, `city`, `phone` | text?              | Step 1                                              |
+| `date_of_birth`              | date?              | Step 1. Required on submission                      |
+| `country_code`               | char(2)?           | Step 1                                              |
+| `photo_path`                 | text?              | Unused. Reviewers see the account's profile picture |
+| `teaching`                   | jsonb              | Step 2. Default `{}`                                |
+| `education`                  | jsonb              | Step 3. Default `[]`                                |
+| `preferences`                | jsonb              | Step 5. Default `{}`                                |
+| `biography`                  | text?              | Step 5                                              |
+| `submitted_at`, `decided_at` | timestamptz?       |                                                     |
+| `decided_by`                 | uuid?              | FK `users`                                          |
+| `decision_reason`            | text?              | Shown to the applicant                              |
+| `erased_at`                  | timestamptz?       | Set when personal data is erased                    |
 
 - Partial unique index on `user_id` where status is `DRAFT`, `PENDING` or `UNDER_REVIEW`: one open application per user.
 - Index on `(status, submitted_at)` for the review queue.

@@ -17,6 +17,7 @@ import { and, eq } from "drizzle-orm";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildApp } from "../src/app.js";
+import { createMemoryStorage } from "./support.js";
 
 let database: TestDatabase;
 let app: ReturnType<typeof buildApp>;
@@ -28,6 +29,7 @@ beforeAll(async () => {
     db: database.apiDb,
     verifyToken: async (token) => ({ userId: token, email: `${token}@example.com` }),
     deleteIdentity,
+    storage: createMemoryStorage().storage,
     webOrigin: "http://localhost:3000",
   });
   await app.ready();
@@ -83,6 +85,7 @@ describe("registration", () => {
     expect(body.data).toMatchObject({ id, email: `${id}@example.com`, roles: ["USER"] });
     expect((await call(id, "GET", "/profiles/me")).body.data).toEqual({
       ...details,
+      avatarUrl: null,
       city: null,
       phone: null,
     });
@@ -126,7 +129,7 @@ describe("own profile", () => {
     const change = { city: "Lahore", phone: "+92 300 1234567" };
     const { status, body } = await call(id, "PATCH", "/profiles/me", change);
     expect(status).toBe(200);
-    expect(body.data).toEqual({ ...details, ...change });
+    expect(body.data).toEqual({ ...details, ...change, avatarUrl: null });
     expect((await call(other, "GET", "/profiles/me")).body.data.city).toBeNull();
   });
 

@@ -23,3 +23,6 @@ export const timeZoneOptions = (...include: (string | undefined)[]) =>
 
 export const useLanguages = () =>
   useQuery({ queryKey: ["languages"], queryFn: api.languages, staleTime: Infinity });
+
+export const useSpecializations = () =>
+  useQuery({ queryKey: ["specializations"], queryFn: api.specializations, staleTime: Infinity });

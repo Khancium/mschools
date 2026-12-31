@@ -4,22 +4,44 @@ One Fastify backend serves the web application and the future Android and iOS ap
 
 ## Implemented endpoints
 
-| Method      | Path                                       | Access        | Response                                              |
-| ----------- | ------------------------------------------ | ------------- | ----------------------------------------------------- |
-| GET         | `/api/v1/health`                           | Public        | The process is running                                |
-| GET         | `/api/v1/health/ready`                     | Public        | The database is reachable, otherwise `503`            |
-| GET         | `/api/v1/openapi.json`                     | Public        | OpenAPI description, generated from the route schemas |
-| GET         | `/api/v1/languages`                        | Public        | Languages that users can choose                       |
-| POST        | `/api/v1/auth/register`                    | Valid token   | Creates the account. The email comes from the token   |
-| GET         | `/api/v1/auth/me`                          | Signed in     | Account ID, email, roles and permissions              |
-| GET, PATCH  | `/api/v1/profiles/me`                      | Signed in     | The caller's profile                                  |
-| GET         | `/api/v1/users/me/overview`                | Signed in     | Counts for the dashboard                              |
-| DELETE      | `/api/v1/users/me`                         | Signed in     | Deletes the account and erases personal data          |
-| GET         | `/api/v1/admin/users`                      | `user.manage` | Users, with `search`, `role`, `status` and paging     |
-| GET         | `/api/v1/admin/users/:id`                  | `user.manage` | One user                                              |
-| POST        | `/api/v1/admin/users/:id/suspend`          | `user.manage` | Suspends, with a `reason`                             |
-| POST        | `/api/v1/admin/users/:id/reactivate`       | `user.manage` | Ends a suspension                                     |
-| PUT, DELETE | `/api/v1/superadmin/users/:id/roles/:role` | Superadmin    | Grants or revokes `ADMIN` or `SUPER_ADMIN`            |
+| Method      | Path                                             | Access                | Response                                                   |
+| ----------- | ------------------------------------------------ | --------------------- | ---------------------------------------------------------- |
+| GET         | `/api/v1/health`                                 | Public                | The process is running                                     |
+| GET         | `/api/v1/health/ready`                           | Public                | The database is reachable, otherwise `503`                 |
+| GET         | `/api/v1/openapi.json`                           | Public                | OpenAPI description, generated from the route schemas      |
+| GET         | `/api/v1/languages`                              | Public                | Languages that users can choose                            |
+| GET         | `/api/v1/specializations`                        | Public                | Teaching specializations                                   |
+| POST        | `/api/v1/auth/register`                          | Valid token           | Creates the account. The email comes from the token        |
+| GET         | `/api/v1/auth/me`                                | Signed in             | Account ID, email, roles and permissions                   |
+| GET, PATCH  | `/api/v1/profiles/me`                            | Signed in             | The caller's profile                                       |
+| PUT, DELETE | `/api/v1/profiles/me/avatar`                     | Signed in             | Replaces or removes the profile picture                    |
+| GET         | `/api/v1/applications/me`                        | Signed in             | The caller's latest application, or `null`                 |
+| POST        | `/api/v1/applications`                           | `application.submit`  | Starts a draft                                             |
+| PATCH       | `/api/v1/applications/:id`                       | Applicant             | Saves part of a draft                                      |
+| POST        | `/api/v1/applications/:id/submit`                | Applicant             | Submits a complete draft                                   |
+| POST        | `/api/v1/applications/:id/withdraw`              | Applicant             | Withdraws an open application                              |
+| POST        | `/api/v1/applications/:id/info-response`         | Applicant             | Answers the reviewer's question, with `text`               |
+| POST        | `/api/v1/applications/:id/documents`             | Applicant             | Uploads a file, with `type` and `filename` in the query    |
+| DELETE      | `/api/v1/applications/:id/documents/:documentId` | Applicant             | Removes a file from a draft                                |
+| POST        | `/api/v1/applications/documents/:id/link`        | Applicant or reviewer | A download link that works for 60 seconds                  |
+| GET         | `/api/v1/users/me/overview`                      | Signed in             | Counts for the dashboard                                   |
+| DELETE      | `/api/v1/users/me`                               | Signed in             | Deletes the account and erases personal data               |
+| GET         | `/api/v1/admin/users`                            | `user.manage`         | Users, with `search`, `role`, `status` and paging          |
+| GET         | `/api/v1/admin/users/:id`                        | `user.manage`         | One user                                                   |
+| POST        | `/api/v1/admin/users/:id/suspend`                | `user.manage`         | Suspends, with a `reason`                                  |
+| POST        | `/api/v1/admin/users/:id/reactivate`             | `user.manage`         | Ends a suspension                                          |
+| GET         | `/api/v1/admin/overview`                         | `report.view`         | Counts for the admin dashboard                             |
+| GET         | `/api/v1/admin/applications`                     | `application.review`  | Submitted applications, with `search`, `status` and paging |
+| GET         | `/api/v1/admin/applications/:id`                 | `application.review`  | One application with its questions, notes and history      |
+| POST        | `/api/v1/admin/applications/:id/start-review`    | `application.review`  | Moves it to `UNDER_REVIEW`                                 |
+| POST        | `/api/v1/admin/applications/:id/notes`           | `application.review`  | Adds a note that only administrators see, with `text`      |
+| POST        | `/api/v1/admin/applications/:id/request-info`    | `application.review`  | Asks the applicant a question, with `text`                 |
+| POST        | `/api/v1/admin/applications/:id/approve`         | `application.decide`  | Approves, creates the tutor profile and grants `TUTOR`     |
+| POST        | `/api/v1/admin/applications/:id/reject`          | `application.decide`  | Rejects, with `text` as the reason the applicant sees      |
+| GET         | `/api/v1/admin/audit-logs`                       | `audit.view`          | Audit history, with `action` and paging                    |
+| GET         | `/api/v1/admin/settings`                         | `settings.manage`     | Platform settings                                          |
+| PUT         | `/api/v1/admin/settings/:key`                    | `settings.manage`     | Changes a setting, with `value`                            |
+| PUT, DELETE | `/api/v1/superadmin/users/:id/roles/:role`       | Superadmin            | Grants or revokes `ADMIN` or `SUPER_ADMIN`                 |
 
 Import `openapi.json` into Postman or Bruno to try the API.
 
@@ -38,6 +60,19 @@ Mobile applications follow the same steps.
 ### Account deletion
 
 Deletion is refused with `UPCOMING_BOOKINGS` while a lesson is planned, and with `ADMIN_ROLE_HELD` for administrators. Suspending or changing the roles of an administrator requires a superadmin, and nobody can change their own account through the administration endpoints.
+
+## Tutor applications
+
+`DRAFT` → `PENDING` → `UNDER_REVIEW` → `APPROVED` or `REJECTED`. The applicant can withdraw at any point before the decision, and can apply again after a withdrawal or a rejection. A user has one open application at a time.
+
+A draft may be incomplete. Submitting checks everything, including the date of birth and a CV, and lists each gap in `details`. After that the content cannot change. While a reviewer waits for an answer, the applicant can add files.
+
+## Files
+
+- An upload sends the file itself as the request body, with its own `Content-Type`. It is not a form upload.
+- Documents: PDF, JPEG or PNG, up to 10 MB each and 10 per application. Profile pictures: JPEG, PNG or WebP, up to 2 MB.
+- The backend checks that the content matches the declared type.
+- All storage is private. Links are signed and expire, so clients must request a new one instead of storing it.
 
 ## Conventions
 
@@ -64,14 +99,15 @@ Deletion is refused with `UPCOMING_BOOKINGS` while a lesson is planned, and with
 
 Common error codes:
 
-| Code                     | Meaning                                   |
-| ------------------------ | ----------------------------------------- |
-| `VALIDATION_ERROR`       | Invalid input. `details` lists each field |
-| `UNAUTHENTICATED`        | Missing, invalid or expired token         |
-| `ACCOUNT_NOT_REGISTERED` | Valid token, but no mschools account yet  |
-| `ACCOUNT_INACTIVE`       | Suspended or deactivated account          |
-| `FORBIDDEN`              | Missing permission                        |
-| `CONFLICT`               | Conflicts with an existing record         |
+| Code                     | Meaning                                        |
+| ------------------------ | ---------------------------------------------- |
+| `VALIDATION_ERROR`       | Invalid input. `details` lists each field      |
+| `UNAUTHENTICATED`        | Missing, invalid or expired token              |
+| `ACCOUNT_NOT_REGISTERED` | Valid token, but no mschools account yet       |
+| `ACCOUNT_INACTIVE`       | Suspended or deactivated account               |
+| `FORBIDDEN`              | Missing permission                             |
+| `CONFLICT`               | Conflicts with an existing record              |
+| `INVALID_STATUS`         | The step is not possible in the current status |
 
 ## Planned endpoint groups
 
@@ -79,7 +115,6 @@ Endpoints are documented here as each phase adds them.
 
 | Group                        | Phase |
 | ---------------------------- | ----- |
-| `/applications`, `/admin`    | 4     |
 | `/tutors`, `/services`       | 5     |
 | `/availability`, `/bookings` | 6     |
 | `/courses`, `/enrollments`   | 7     |

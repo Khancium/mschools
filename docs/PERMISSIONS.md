@@ -70,4 +70,5 @@ In code, a protected route uses `onRequest: [app.authenticate, requirePermission
 - Account suspension and reactivation
 - Platform setting changes
 - Admin changes to bookings, services, profiles or courses
-- Admin access to application documents
+- Admin access to application documents. These entries are sensitive, so only a superadmin sees them
+- Account deletion

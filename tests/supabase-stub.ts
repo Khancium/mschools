@@ -10,21 +10,34 @@ interface Identity {
   metadata: Record<string, unknown>;
 }
 
-const readJson = async (request: IncomingMessage) => {
-  let text = "";
-  for await (const chunk of request) text += chunk;
-  return text ? JSON.parse(text) : {};
+interface StoredFile {
+  content: Buffer;
+  type: string;
+}
+interface Reply {
+  status: number;
+  body?: object;
+  file?: StoredFile & { downloadAs: string | null };
+}
+
+const readBody = async (request: IncomingMessage) => {
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) chunks.push(chunk as Buffer);
+  return Buffer.concat(chunks);
 };
 
 /**
- * Stands in for the parts of Supabase Auth that the web app uses. Tokens are really
- * signed, so the backend verifies them as in production. Emails count as confirmed.
+ * Stands in for the parts of Supabase that the platform uses: sign-in and file storage.
+ * Tokens are really signed, so the backend verifies them as in production. Emails count
+ * as confirmed. File links carry a random token, like signed links.
  */
-export async function startAuthStub(identities: Omit<Identity, "metadata">[]) {
+export async function startSupabaseStub(identities: Omit<Identity, "metadata">[]) {
   const { privateKey, publicKey } = await generateKeyPair("ES256");
   const jwk = { ...(await exportJWK(publicKey)), alg: "ES256", kid: "e2e" };
   const byId = new Map(identities.map((item) => [item.id, { ...item, metadata: {} } as Identity]));
   const tokens = new Map<string, string>();
+  const files = new Map<string, StoredFile>();
+  const links = new Map<string, string>();
 
   const publicUser = ({ id, email, metadata }: Identity) => ({
     id,
@@ -56,10 +69,44 @@ export async function startAuthStub(identities: Omit<Identity, "metadata">[]) {
     };
   };
 
-  async function handle(request: IncomingMessage): Promise<[status: number, body?: object]> {
-    const { pathname } = new URL(request.url ?? "/", AUTH_URL);
+  function handleStorage(request: IncomingMessage, url: URL, content: Buffer): Reply {
+    const path = url.pathname.replace("/storage/v1/object/", "");
+    if (request.method === "GET") {
+      const key = path.replace("sign/", "");
+      const file = files.get(key);
+      return file && links.get(url.searchParams.get("token") ?? "") === key
+        ? { status: 200, file: { ...file, downloadAs: url.searchParams.get("download") } }
+        : { status: 400, body: { message: "Invalid link" } };
+    }
+    if (request.method === "DELETE") {
+      const { prefixes } = JSON.parse(content.toString()) as { prefixes: string[] };
+      for (const prefix of prefixes) files.delete(`${path}/${prefix}`);
+      return { status: 200, body: [] };
+    }
+    if (path.startsWith("sign/")) {
+      const token = randomUUID();
+      links.set(token, path.replace("sign/", ""));
+      return { status: 200, body: { signedURL: `/object/${path}?token=${token}` } };
+    }
+    files.set(path, { content, type: request.headers["content-type"] ?? "" });
+    return { status: 200, body: {} };
+  }
+
+  async function handle(request: IncomingMessage): Promise<Reply> {
+    const url = new URL(request.url ?? "/", AUTH_URL);
+    const content = await readBody(request);
+    if (url.pathname.startsWith("/storage/v1/")) return handleStorage(request, url, content);
+    const [status, body] = await handleAuth(request, url, content);
+    return { status, ...(body && { body }) };
+  }
+
+  async function handleAuth(
+    request: IncomingMessage,
+    { pathname }: URL,
+    content: Buffer,
+  ): Promise<[status: number, body?: object]> {
     const route = `${request.method} ${pathname.replace("/auth/v1", "")}`;
-    const body = await readJson(request);
+    const body = content.length > 0 ? JSON.parse(content.toString()) : {};
     const caller = byId.get(
       tokens.get(request.headers.authorization?.replace("Bearer ", "") ?? "") ?? "",
     );
@@ -103,7 +150,14 @@ export async function startAuthStub(identities: Omit<Identity, "metadata">[]) {
     response.setHeader("content-type", "application/json");
     if (request.method === "OPTIONS") return void response.writeHead(204).end();
     handle(request).then(
-      ([status, body]) => response.writeHead(status).end(body && JSON.stringify(body)),
+      ({ status, body, file }) => {
+        if (!file) return void response.writeHead(status).end(body && JSON.stringify(body));
+        response.setHeader("content-type", file.type);
+        if (file.downloadAs) {
+          response.setHeader("content-disposition", `attachment; filename="${file.downloadAs}"`);
+        }
+        response.end(file.content);
+      },
       (error: unknown) => response.writeHead(500).end(JSON.stringify({ message: String(error) })),
     );
   });

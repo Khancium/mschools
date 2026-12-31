@@ -13,13 +13,14 @@ pnpm db:up
 pnpm db:migrate
 pnpm db:api-login
 pnpm db:seed:dev
+pnpm storage:setup
 pnpm dev
 ```
 
 - Web: http://localhost:3000
 - API: http://localhost:4000/api/v1/health
 
-The defaults in `.env.example` use the local Docker database. Sign-in also needs `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` from a Supabase project.
+The defaults in `.env.example` use the local Docker database. Sign-in and `pnpm storage:setup` also need `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` from a Supabase project.
 
 ## Commands
 
@@ -36,8 +37,9 @@ The defaults in `.env.example` use the local Docker database. Sign-in also needs
 | `pnpm db:seed`                                           | Add reference data. Safe to rerun                                           |
 | `pnpm db:seed:dev`                                       | Also add sample data. Local databases only                                  |
 | `pnpm db:grant-super-admin <email>`                      | Make a registered account the first superadmin. Works once                  |
+| `pnpm storage:setup`                                     | Create the private file storage in the Supabase project. Safe to rerun      |
 | `pnpm db:test`                                           | Run the database and API integration tests. Needs `pnpm db:up`              |
-| `pnpm e2e`                                               | Run the browser tests. Needs `pnpm db:up`, and `pnpm dev` must be stopped   |
+| `pnpm e2e`                                               | Build the web app and run the browser tests. Needs `pnpm db:up`             |
 
 Add `--filter @mschools/backend` after `pnpm` to run a workspace's own script.
 

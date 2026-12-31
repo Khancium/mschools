@@ -20,6 +20,8 @@ function publishableKey(): string {
 }
 
 const nextConfig: NextConfig = {
+  // The browser tests build separately, with their own addresses.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   turbopack: { root },
   env: {
     NEXT_PUBLIC_SUPABASE_URL: process.env.SUPABASE_URL ?? "",

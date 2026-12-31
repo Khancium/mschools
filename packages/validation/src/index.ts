@@ -1,13 +1,11 @@
-import { ACCOUNT_STATUSES, COUNTRY_CODES, ROLES } from "@mschools/constants";
+import { ACCOUNT_STATUSES, ROLES } from "@mschools/constants";
 import { z } from "zod";
+import { countryCodeSchema, fullNameSchema, paginationQuerySchema, phoneSchema } from "./common.js";
+
+export * from "./applications.js";
+export { type PaginationQuery, paginationQuerySchema } from "./common.js";
 
 export const uuidSchema = z.uuid();
-
-export const paginationQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(20),
-});
-export type PaginationQuery = z.infer<typeof paginationQuerySchema>;
 
 function isIanaTimeZone(value: string): boolean {
   // Intl also accepts fixed offsets such as "+05:00", which carry no DST rules.
@@ -31,10 +29,6 @@ export const currencyCodeSchema = z.string().regex(/^[A-Z]{3}$/);
 /** Money is always an integer number of minor units, never a float. */
 export const minorUnitsSchema = z.number().int().min(0);
 
-const fullNameSchema = z.string().trim().min(2, "Enter your full name").max(120);
-const countryCodeSchema = z
-  .string()
-  .refine((code) => COUNTRY_CODES.includes(code), { error: "Choose a country" });
 const languageCodeSchema = z.string().min(2, "Choose a language").max(35);
 
 /** The email comes from the verified access token, never from the request. */
@@ -49,11 +43,7 @@ export type RegisterAccountInput = z.infer<typeof registerAccountSchema>;
 export const profileSchema = z.strictObject({
   ...registerAccountSchema.shape,
   city: z.string().trim().min(1).max(120).nullable(),
-  phone: z
-    .string()
-    .trim()
-    .regex(/^\+?[0-9 ()-]{6,20}$/, "Enter a valid phone number")
-    .nullable(),
+  phone: phoneSchema.nullable(),
 });
 export type ProfileInput = z.infer<typeof profileSchema>;
 
@@ -75,3 +65,15 @@ export const suspendUserSchema = z.strictObject({
 export type SuspendUserInput = z.infer<typeof suspendUserSchema>;
 
 export const passwordSchema = z.string().min(8, "Use at least 8 characters").max(72);
+
+export const auditListQuerySchema = paginationQuerySchema.extend({
+  action: z.string().trim().min(1).max(100).optional(),
+});
+export type AuditListQuery = z.infer<typeof auditListQuerySchema>;
+
+/** Every platform setting and the values it accepts. */
+export const PLATFORM_SETTINGS = {
+  "pricing.markup_bps": z.number().int().min(0).max(10_000),
+  "booking.cancellation_notice_minutes": z.number().int().min(0).max(43_200),
+} as const;
+export type PlatformSettingKey = keyof typeof PLATFORM_SETTINGS;

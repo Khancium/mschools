@@ -2,13 +2,13 @@ import { spawn } from "node:child_process";
 import path from "node:path";
 import { createTestDatabase, devIds } from "@mschools/database/testing";
 import { ADMIN_EMAIL, PASSWORD, STUDENT_EMAIL, SUPER_ADMIN_EMAIL } from "./accounts.ts";
-import { startAuthStub } from "./auth-stub.ts";
+import { startSupabaseStub } from "./supabase-stub.ts";
 import { API_PORT, API_URL, AUTH_URL, WEB_URL } from "./ports.ts";
 
-/** Starts the real backend with a throwaway local database and a sign-in stand-in. */
+/** Starts the real backend with a throwaway local database and a stand-in for Supabase. */
 export default async function globalSetup() {
   const database = await createTestDatabase();
-  const stopAuth = await startAuthStub([
+  const stopSupabase = await startSupabaseStub([
     { id: devIds.student, email: STUDENT_EMAIL, password: PASSWORD },
     { id: devIds.admin, email: ADMIN_EMAIL, password: PASSWORD },
     { id: devIds.superAdmin, email: SUPER_ADMIN_EMAIL, password: PASSWORD },
@@ -29,7 +29,7 @@ export default async function globalSetup() {
   });
   const stop = async () => {
     backend.kill();
-    stopAuth();
+    stopSupabase();
     await database.close();
   };
 
