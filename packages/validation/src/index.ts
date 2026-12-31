@@ -8,6 +8,7 @@ import {
   timeZoneSchema,
 } from "./common.js";
 
+export * from "./ai.js";
 export * from "./applications.js";
 export * from "./bookings.js";
 export * from "./courses.js";

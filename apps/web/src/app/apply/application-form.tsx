@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { CheckboxGroup, InputField, SelectField, TextAreaField } from "@/components/ui/field";
 import { Message } from "@/components/ui/message";
+import { useAiEnabled } from "@/lib/ai";
 import { api, errorMessage } from "@/lib/api";
 import { studentGroupLabel, teachingFormatLabel } from "@/lib/labels";
 import { countryOptions } from "@/lib/options";
@@ -56,6 +57,7 @@ interface ApplicationFormProps {
 }
 
 export function ApplicationForm({ application, onChange }: ApplicationFormProps) {
+  const isAiEnabled = useAiEnabled();
   const [step, setStep] = useState<Step>("Personal");
   const [content, setContent] = useState(() => contentOf(application));
   const [checked, setChecked] = useState(false);
@@ -117,6 +119,12 @@ export function ApplicationForm({ application, onChange }: ApplicationFormProps)
         {step === "Documents" && (
           <>
             {problems.documents && <Message tone="error">{problems.documents}</Message>}
+            {isAiEnabled && (
+              <p className="text-sm text-muted-foreground">
+                Administrators may send your CV to an AI service for a summary. People read your
+                application and make every decision.
+              </p>
+            )}
             <DocumentUpload application={application} onChange={onChange} />
           </>
         )}

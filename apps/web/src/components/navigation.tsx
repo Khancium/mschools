@@ -24,6 +24,9 @@ export function PublicNavigation() {
         <Link href="/courses" className="text-muted-foreground hover:text-foreground">
           Courses
         </Link>
+        <Link href="/help" className="text-muted-foreground hover:text-foreground">
+          Help
+        </Link>
         <Link href="/login" className={buttonVariants({ variant: "ghost", className: "ml-auto" })}>
           Sign in
         </Link>
@@ -57,6 +60,7 @@ export function Navigation({ account }: { account: CurrentAccount }) {
         ]
       : []),
     ...(isOrdinaryUser ? [{ href: "/apply", label: "Become a tutor" }] : []),
+    { href: "/help", label: "Help" },
     ...(can("report.view") ? [{ href: "/admin", label: "Admin" }] : []),
     ...(can("application.review") ? [{ href: "/admin/applications", label: "Applications" }] : []),
     ...(can("report.view") ? [{ href: "/admin/bookings", label: "Bookings" }] : []),

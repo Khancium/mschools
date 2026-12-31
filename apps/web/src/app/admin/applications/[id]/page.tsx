@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { AccountArea } from "@/components/account-area";
 import { Avatar } from "@/components/avatar";
+import { CvSummary } from "@/components/cv-summary";
 import { DocumentList } from "@/components/document-list";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -48,6 +49,7 @@ function Review({ id, account }: { id: string; account: CurrentAccount }) {
       <Card title="Documents">
         <DocumentList documents={data.documents} />
       </Card>
+      {data.userId !== account.id && <CvSummary application={data} />}
       {data.infoRequests.length > 0 && <Questions application={data} />}
       {data.userId === account.id ? (
         <Message tone="error">This is your own application, so you cannot review it.</Message>

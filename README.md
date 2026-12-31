@@ -71,3 +71,4 @@ Add `--filter @mschools/backend` after `pnpm` to run a workspace's own script.
 - [Permissions](docs/PERMISSIONS.md)
 - [API](docs/API_DOCUMENTATION.md)
 - [Notifications and automation](docs/AUTOMATION.md)
+- [AI assistance](docs/AI_ASSISTANCE.md)

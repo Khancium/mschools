@@ -21,6 +21,7 @@ export type Bucket = keyof typeof BUCKETS;
 
 export interface FileStorage {
   upload(bucket: Bucket, path: string, content: Buffer, mimeType: string): Promise<void>;
+  download(bucket: Bucket, path: string): Promise<Buffer>;
   /** With a download name, the browser saves the file instead of displaying it. */
   signedUrl(bucket: Bucket, path: string, seconds: number, downloadAs?: string): Promise<string>;
   /** Links to several files in one call, by path. Missing files are left out. */
@@ -33,7 +34,7 @@ export function createSupabaseStorage(
   supabaseUrl: string,
   secretKey: string,
 ): FileStorage & { ensureBuckets(): Promise<void> } {
-  async function call(method: string, path: string, body?: object | Buffer, mimeType?: string) {
+  async function send(method: string, path: string, body?: object | Buffer, mimeType?: string) {
     const isFile = Buffer.isBuffer(body);
     const response = await fetch(new URL(`/storage/v1${path}`, supabaseUrl), {
       method,
@@ -48,12 +49,18 @@ export function createSupabaseStorage(
       const reason = (await response.text()).slice(0, 200);
       throw new Error(`Storage ${method} failed (${response.status}): ${reason}`);
     }
-    return response.json() as Promise<unknown>;
+    return response;
   }
+  const call = async (...input: Parameters<typeof send>): Promise<unknown> =>
+    (await send(...input)).json();
 
   return {
     async upload(bucket, path, content, mimeType) {
       await call("POST", `/object/${bucket}/${path}`, content, mimeType);
+    },
+    async download(bucket, path) {
+      const response = await send("GET", `/object/authenticated/${bucket}/${path}`);
+      return Buffer.from(await response.arrayBuffer());
     },
     async signedUrl(bucket, path, seconds, downloadAs) {
       const result = await call("POST", `/object/sign/${bucket}/${path}`, { expiresIn: seconds });

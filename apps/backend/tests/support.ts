@@ -5,6 +5,11 @@ export function createMemoryStorage() {
   const files = new Map<string, Buffer>();
   const storage: FileStorage = {
     upload: async (bucket, path, content) => void files.set(`${bucket}/${path}`, content),
+    download: async (bucket, path) => {
+      const file = files.get(`${bucket}/${path}`);
+      if (!file) throw new Error("No such file");
+      return file;
+    },
     signedUrl: async (bucket, path, seconds, downloadAs) => {
       if (!files.has(`${bucket}/${path}`)) throw new Error("No such file");
       return `https://files.test/${bucket}/${path}?expires=${seconds}&download=${downloadAs ?? ""}`;

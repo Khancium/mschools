@@ -17,6 +17,9 @@ const envSchema = z.object({
   /** Without an address, no events are sent to n8n. */
   N8N_WEBHOOK_URL: z.url({ protocol: /^https?$/ }).optional(),
   N8N_WEBHOOK_SECRET: z.string().min(16).optional(),
+  /** A Claude API key. Without it, AI assistance is off and nothing else changes. */
+  AI_PROVIDER_API_KEY: z.string().min(10).optional(),
+  AI_MODEL: z.string().min(1).default("claude-opus-5-6"),
 });
 
 const complete = envSchema.superRefine((env, context) => {

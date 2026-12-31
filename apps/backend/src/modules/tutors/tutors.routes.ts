@@ -28,7 +28,7 @@ const cardFields = {
   ),
   specializations: z.array(z.string()),
 };
-const tutorCardSchema = z.object({
+export const tutorCardSchema = z.object({
   ...cardFields,
   fromPriceMinor: z.number().nullable(),
   offersTrial: z.boolean(),

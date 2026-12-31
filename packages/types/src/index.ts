@@ -477,3 +477,25 @@ export interface Notification {
   readAt: string | null;
   createdAt: string;
 }
+
+/** Written by AI for a reviewer. It contains no rating and no recommendation. */
+export interface CvSummary {
+  filename: string;
+  summary: string;
+  experience: string[];
+  qualifications: string[];
+  languages: string[];
+  /** What the reviewer may want to ask about. */
+  unclear: string[];
+}
+
+export interface ProfileSuggestion {
+  headline: string;
+  biography: string;
+  methodology: string;
+}
+
+export interface TutorRecommendation extends TutorCard {
+  /** Written by AI. */
+  reason: string;
+}

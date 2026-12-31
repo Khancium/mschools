@@ -55,7 +55,8 @@
 - Tutors can report only an absent student. Admins can report either party.
 - Students and tutors can cancel only at least 24 hours before a lesson. Admins can cancel at any time.
 - Notifications are visible to their recipient only. Admins and superadmins can send announcements.
-- AI features never hold a role and cannot decide applications or grant access.
+- AI features never hold a role and cannot decide applications or grant access. They have no tools and no database access, and their answers are never saved automatically.
+- Only reviewers can have a CV summarized, and never their own.
 
 ## Backend checks, in order
 
@@ -76,6 +77,6 @@ In code, a protected route uses `onRequest: [app.authenticate, requirePermission
 - Account suspension and reactivation
 - Platform setting changes
 - Admin changes to bookings, services, profiles or courses
-- Admin access to application documents. These entries are sensitive, so only a superadmin sees them
+- Admin access to application documents, including AI summaries of a CV. These entries are sensitive, so only a superadmin sees them
 - Account deletion
 - Announcements

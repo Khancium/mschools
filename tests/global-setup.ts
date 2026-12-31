@@ -8,10 +8,11 @@ import {
   SUPER_ADMIN_EMAIL,
   TUTOR_EMAIL,
 } from "./accounts.ts";
+import { startAiStub } from "./ai-stub.ts";
 import { startSupabaseStub } from "./supabase-stub.ts";
-import { API_PORT, API_URL, AUTH_URL, WEB_URL } from "./ports.ts";
+import { AI_URL, API_PORT, API_URL, AUTH_URL, WEB_URL } from "./ports.ts";
 
-/** Starts the real backend with a throwaway local database and a stand-in for Supabase. */
+/** Starts the real backend with a throwaway local database and stand-ins for Supabase and Claude. */
 export default async function globalSetup() {
   const database = await createTestDatabase();
   const stopSupabase = await startSupabaseStub([
@@ -20,6 +21,7 @@ export default async function globalSetup() {
     { id: devIds.admin, email: ADMIN_EMAIL, password: PASSWORD },
     { id: devIds.superAdmin, email: SUPER_ADMIN_EMAIL, password: PASSWORD },
   ]);
+  const stopAi = await startAiStub();
   const backend = spawn(process.execPath, ["dist/server.js"], {
     cwd: path.resolve(import.meta.dirname, "../apps/backend"),
     stdio: "inherit",
@@ -35,6 +37,8 @@ export default async function globalSetup() {
       EMAIL_FROM: "",
       N8N_WEBHOOK_URL: "",
       N8N_WEBHOOK_SECRET: "",
+      AI_PROVIDER_API_KEY: "e2e-stand-in",
+      ANTHROPIC_BASE_URL: AI_URL,
       SUPABASE_URL: AUTH_URL,
       SUPABASE_SERVICE_ROLE_KEY: "sb_secret_e2e_stand_in",
     },
@@ -42,6 +46,7 @@ export default async function globalSetup() {
   const stop = async () => {
     backend.kill();
     stopSupabase();
+    stopAi();
     await database.close();
   };
 

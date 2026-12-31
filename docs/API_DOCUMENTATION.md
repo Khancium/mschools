@@ -75,6 +75,11 @@ One Fastify backend serves the web application and the future Android and iOS ap
 | POST        | `/api/v1/notifications/read-all`                                  | Signed in               | Marks all as read                                                                              |
 | GET, PUT    | `/api/v1/notifications/preferences`                               | Signed in               | Which optional emails the caller receives                                                      |
 | POST        | `/api/v1/admin/announcements`                                     | Admin                   | Notifies `EVERYONE` or `TUTORS`, also by email with `sendEmail`                                |
+| GET         | `/api/v1/ai`                                                      | Signed in               | `isEnabled` shows whether AI assistance is configured                                          |
+| POST        | `/api/v1/ai/cv-summaries`                                         | `application.review`    | Summarizes the CV of an application, with `applicationId`                                      |
+| POST        | `/api/v1/ai/profile-suggestions`                                  | `tutor_profile.manage`  | Suggests profile texts. Nothing is saved                                                       |
+| POST        | `/api/v1/ai/tutor-recommendations`                                | Signed in               | Up to three tutors for a `goal`, each with a `reason`                                          |
+| POST        | `/api/v1/ai/assistant`                                            | Signed in               | Answers a question about using the platform                                                    |
 | GET         | `/api/v1/admin/users`                                             | `user.manage`           | Users, with `search`, `role`, `status` and paging                                              |
 | GET         | `/api/v1/admin/users/:id`                                         | `user.manage`           | One user                                                                                       |
 | POST        | `/api/v1/admin/users/:id/suspend`                                 | `user.manage`           | Suspends, with a `reason`                                                                      |
@@ -148,6 +153,10 @@ The backend creates a notification in the same transaction as the event. `type` 
 
 Emails follow separately. `bookings`, `courses` and `announcements` can be switched off; emails about the account and tutor applications cannot. The [automation guide](AUTOMATION.md) lists all events.
 
+## AI assistance
+
+It is optional. Clients ask `/ai` whether it is configured and leave these parts out if it is not. An answer can take a minute or more, so use a longer timeout. Every call can fail with `AI_UNAVAILABLE`, and nothing else on the platform depends on it. Label the texts as written by AI. See the [AI guide](AI_ASSISTANCE.md).
+
 ## Files
 
 - An upload sends the file itself as the request body, with its own `Content-Type`. It is not a form upload.
@@ -201,6 +210,9 @@ Common error codes:
 | `LIMIT_REACHED`                         | Too many courses, modules, lessons or materials       |
 | `NOT_ENROLLED`                          | The lesson is open to enrolled students only          |
 | `ENROLLMENT_REVOKED`                    | The tutor or an administrator removed the access      |
+| `AI_UNAVAILABLE`                        | AI assistance is not configured or does not answer    |
+| `AI_DECLINED`                           | The AI service refused the request                    |
+| `AI_LIMIT_REACHED`                      | More than 30 AI requests by the user in an hour       |
 
 ## Shared client
 

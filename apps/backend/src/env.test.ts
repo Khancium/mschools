@@ -31,3 +31,9 @@ it("needs a sender with the email key, and a secret with the webhook address", (
     loadEnv({ ...valid, N8N_WEBHOOK_URL: url, N8N_WEBHOOK_SECRET: "a-long-enough-secret" }),
   ).toMatchObject({ N8N_WEBHOOK_URL: url });
 });
+
+it("leaves AI off without a key and has a default model", () => {
+  const env = loadEnv({ ...valid, AI_PROVIDER_API_KEY: "", AI_MODEL: "" });
+  expect(env.AI_PROVIDER_API_KEY).toBeUndefined();
+  expect(env.AI_MODEL).toBe("claude-opus-5-6");
+});

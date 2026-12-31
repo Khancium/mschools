@@ -5,6 +5,7 @@ import { type TutorProfileInput, tutorProfileSchema } from "@mschools/validation
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
+import { ProfileSuggestion } from "@/components/profile-suggestion";
 import { QualificationFields, TeachingFields } from "@/components/teaching-fields";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -155,6 +156,14 @@ function Details({ profile }: { profile: TutorProfile }) {
           value={draft.biography}
           error={problems.biography}
           onChange={(event) => set({ biography: event.target.value })}
+        />
+        <ProfileSuggestion
+          current={{
+            headline: draft.headline,
+            biography: draft.biography,
+            methodology: draft.methodology,
+          }}
+          onAccept={set}
         />
         <TeachingFields value={draft} problem={(path) => problems[path]} onChange={set} />
         <QualificationFields

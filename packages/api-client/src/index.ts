@@ -4,6 +4,9 @@ import type {
   BookingSummary,
   TutorAvailability,
   Notification,
+  CvSummary,
+  ProfileSuggestion,
+  TutorRecommendation,
   CourseCard,
   CourseCategory,
   CourseLesson,
@@ -42,6 +45,8 @@ import type {
   ApplicationListQuery,
   AdminBookingListQuery,
   AnnouncementInput,
+  AssistantInput,
+  ProfileSuggestionInput,
   EmailPreferences,
   NotificationListQuery,
   AdminCourseListQuery,
@@ -73,6 +78,8 @@ import type {
 } from "@mschools/validation";
 
 const UPLOAD_TIMEOUT_MS = 90_000;
+/** The backend tries twice, for 45 seconds each. */
+const AI_TIMEOUT_MS = 100_000;
 
 export interface ApiClientOptions {
   /** Backend origin without the /api/v1 prefix. */
@@ -193,6 +200,7 @@ export function createApiClient(options: ApiClientOptions) {
     init: RequestOptions = {},
   ) => data<ManagedCourse>(`/${path}/${encodeURIComponent(id)}${suffix}`, { method, ...init });
   const uploadTimeout = { timeoutMs: UPLOAD_TIMEOUT_MS };
+  const aiTimeout = { timeoutMs: AI_TIMEOUT_MS };
 
   return {
     request,
@@ -317,6 +325,31 @@ export function createApiClient(options: ApiClientOptions) {
     courseLesson: (id: string) => data<CourseLesson>(`/course-lessons/${encodeURIComponent(id)}`),
     resourceLink: (id: string) =>
       data<FileLink>(`/course-resources/${encodeURIComponent(id)}/link`, { method: "POST" }),
+
+    /** Optional AI assistance. Every call can fail with AI_UNAVAILABLE. */
+    ai: {
+      status: () => data<{ isEnabled: boolean }>("/ai"),
+      summarizeCv: (applicationId: string) =>
+        data<CvSummary>("/ai/cv-summaries", {
+          method: "POST",
+          body: { applicationId },
+          ...aiTimeout,
+        }),
+      suggestProfile: (body: ProfileSuggestionInput) =>
+        data<ProfileSuggestion>("/ai/profile-suggestions", { method: "POST", body, ...aiTimeout }),
+      recommendTutors: (goal: string) =>
+        data<TutorRecommendation[]>("/ai/tutor-recommendations", {
+          method: "POST",
+          body: { goal },
+          ...aiTimeout,
+        }),
+      ask: (messages: AssistantInput["messages"]) =>
+        data<{ answer: string }>("/ai/assistant", {
+          method: "POST",
+          body: { messages },
+          ...aiTimeout,
+        }),
+    },
 
     notifications: (query: Partial<NotificationListQuery> = {}) =>
       request<ApiPage<Notification>>(`/notifications${toQuery(query)}`),

@@ -3,6 +3,7 @@ import { buildApp } from "./app.js";
 import { loadEnv } from "./env.js";
 import { createTokenVerifier } from "./modules/auth/token-verifier.js";
 import { startWorker } from "./modules/notifications/worker.js";
+import { createClaudeClient } from "./services/ai.js";
 import { createWebhookSender, setAutomationEnabled } from "./services/automation.js";
 import { createResendMailer } from "./services/mailer.js";
 import { createSupabaseStorage } from "./services/file-storage.js";
@@ -15,6 +16,7 @@ const app = buildApp({
   verifyToken: createTokenVerifier(env.SUPABASE_URL),
   deleteIdentity: createIdentityDeleter(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY),
   storage: createSupabaseStorage(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY),
+  ai: env.AI_PROVIDER_API_KEY ? createClaudeClient(env.AI_PROVIDER_API_KEY, env.AI_MODEL) : null,
   webOrigin: env.APP_URL,
   logger: { level: env.LOG_LEVEL },
 });

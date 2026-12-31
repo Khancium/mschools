@@ -537,4 +537,5 @@ A new table needs its own grant and policy for `mschools_api` in the same migrat
 | Student booking two lessons at the same time | Rejected by the API                                                  |
 | Lesson reminder                              | About 24 hours before, for lessons booked at least 25 hours ahead    |
 | Emails that can be switched off              | Lessons, courses and announcements                                   |
+| AI assistance                                | Optional. Answers are not stored, and people make every decision     |
 | Cancellation                                 | At least 24 hours before the lesson. No charges until payments exist |

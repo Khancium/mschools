@@ -25,10 +25,12 @@ import { courseEditingRoutes } from "./modules/courses/course-editing.routes.js"
 import { courseRoutes } from "./modules/courses/courses.routes.js";
 import { learningRoutes } from "./modules/courses/learning.routes.js";
 import { notificationRoutes } from "./modules/notifications/notifications.routes.js";
+import { aiRoutes } from "./modules/ai/ai.routes.js";
 import { serviceRoutes } from "./modules/services/services.routes.js";
 import { tutorRoutes } from "./modules/tutors/tutors.routes.js";
 import { adminUserRoutes } from "./modules/users/admin-users.routes.js";
 import { userRoutes } from "./modules/users/users.routes.js";
+import type { AiClient } from "./services/ai.js";
 import type { FileStorage } from "./services/file-storage.js";
 import type { DeleteIdentity } from "./services/supabase-admin.js";
 
@@ -37,6 +39,8 @@ export interface AppDependencies {
   verifyToken: VerifyToken;
   deleteIdentity: DeleteIdentity;
   storage: FileStorage;
+  /** Leave out or pass null while no AI service is configured. */
+  ai?: AiClient | null;
   /** Browser origin allowed to call the API. */
   webOrigin: string;
   logger?: FastifyServerOptions["logger"];
@@ -47,6 +51,7 @@ export function buildApp({
   verifyToken,
   deleteIdentity,
   storage,
+  ai = null,
   webOrigin,
   logger = false,
 }: AppDependencies) {
@@ -92,6 +97,7 @@ export function buildApp({
       api.register(courseEditingRoutes, { db, storage });
       api.register(learningRoutes, { db, storage });
       api.register(notificationRoutes, { db });
+      api.register(aiRoutes, { db, storage, ai });
       api.register(adminRoutes, { db });
       api.register(adminApplicationRoutes, { db, storage });
       api.register(adminUserRoutes, { db });

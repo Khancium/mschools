@@ -82,6 +82,9 @@ test("an application is questioned, answered and approved", async ({ page, brows
   await page.getByRole("button", { name: "Download my cv.pdf" }).click();
   expect((await download).suggestedFilename()).toBe("my cv.pdf");
 
+  await page.getByRole("button", { name: "Summarize the CV" }).click();
+  await expect(page.getByText("The year of the degree is missing")).toBeVisible();
+
   await page.getByLabel("New note").fill("Internal remark");
   await page.getByRole("button", { name: "Add note" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "Internal remark" })).toBeVisible();

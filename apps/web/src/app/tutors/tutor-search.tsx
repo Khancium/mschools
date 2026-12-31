@@ -1,17 +1,16 @@
 "use client";
 
-import type { TutorCard } from "@mschools/types";
-import { formatMoney, type TutorListQuery } from "@mschools/validation";
+import type { TutorListQuery } from "@mschools/validation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import Link from "next/link";
 import { type FormEvent, useState } from "react";
-import { Avatar } from "@/components/avatar";
 import { Pager } from "@/components/pager";
 import { Button } from "@/components/ui/button";
 import { FilterField, InputField } from "@/components/ui/field";
 import { Loading, Message } from "@/components/ui/message";
 import { api, errorMessage } from "@/lib/api";
 import { useLanguages, useServiceCategories, useSpecializations } from "@/lib/options";
+import { Recommendations } from "./recommendations";
+import { TutorResult } from "./tutor-result";
 
 export function TutorSearch() {
   const [filters, setFilters] = useState<Partial<TutorListQuery>>({ page: 1 });
@@ -41,6 +40,7 @@ export function TutorSearch() {
 
   return (
     <>
+      <Recommendations />
       <form onSubmit={applyFilters} className="grid items-end gap-4 sm:grid-cols-2 md:grid-cols-3">
         <InputField label="Name or keyword" name="search" type="search" maxLength={100} />
         <FilterField
@@ -67,39 +67,12 @@ export function TutorSearch() {
           )}
           <ul className="grid gap-4">
             {data.data.map((tutor) => (
-              <Result key={tutor.slug} tutor={tutor} />
+              <TutorResult key={tutor.slug} tutor={tutor} />
             ))}
           </ul>
           <Pager meta={data.meta} onPage={(page) => setFilters({ ...filters, page })} />
         </>
       )}
     </>
-  );
-}
-
-function Result({ tutor }: { tutor: TutorCard }) {
-  return (
-    <li className="flex flex-wrap items-start gap-4 rounded-xl border bg-card p-6">
-      <Avatar url={tutor.avatarUrl} name={tutor.fullName} />
-      <div className="grid min-w-0 flex-1 gap-1 text-sm">
-        <Link href={`/tutors/${tutor.slug}`} className="text-lg font-semibold underline">
-          {tutor.fullName}
-        </Link>
-        {tutor.headline && <p>{tutor.headline}</p>}
-        <p className="text-muted-foreground">
-          Teaches {tutor.languagesTaught.map(({ name }) => name).join(", ") || "—"}
-        </p>
-        <p className="text-muted-foreground">{tutor.specializations.join(", ")}</p>
-      </div>
-      <div className="grid gap-1 text-sm">
-        {tutor.fromPriceMinor !== null && (
-          <p>
-            from{" "}
-            <strong className="text-lg">{formatMoney(tutor.fromPriceMinor, tutor.currency)}</strong>
-          </p>
-        )}
-        {tutor.offersTrial && <p>Free trial</p>}
-      </div>
-    </li>
   );
 }

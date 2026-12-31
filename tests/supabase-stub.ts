@@ -71,6 +71,12 @@ export async function startSupabaseStub(identities: Omit<Identity, "metadata">[]
 
   function handleStorage(request: IncomingMessage, url: URL, content: Buffer): Reply {
     const path = url.pathname.replace("/storage/v1/object/", "");
+    if (request.method === "GET" && path.startsWith("authenticated/")) {
+      const file = files.get(path.replace("authenticated/", ""));
+      return file
+        ? { status: 200, file: { ...file, downloadAs: null } }
+        : { status: 400, body: { message: "Object not found" } };
+    }
     if (request.method === "GET") {
       const key = path.replace("sign/", "");
       const file = files.get(key);

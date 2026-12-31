@@ -164,3 +164,43 @@ export type OptionalEmail = (typeof OPTIONAL_EMAILS)[number];
 
 export const ANNOUNCEMENT_AUDIENCES = ["EVERYONE", "TUTORS"] as const;
 export type AnnouncementAudience = (typeof ANNOUNCEMENT_AUDIENCES)[number];
+
+/** Shown on the help page, and the only knowledge of the support assistant. */
+export const HELP_TOPICS = [
+  {
+    title: "Finding a tutor",
+    text: "Open Find a tutor and filter by language, specialization or type of lesson. The prices you see are what you pay. Some tutors offer one free trial of up to 30 minutes to each student.",
+  },
+  {
+    title: "Booking a lesson",
+    text: "Open a tutor's profile, choose a lesson and pick a free time. Times are shown in the time zone of your profile. The booking is confirmed at once, without waiting for the tutor. You cannot book two lessons at the same time.",
+  },
+  {
+    title: "Cancelling a lesson",
+    text: "Open the lesson under Lessons and choose to cancel. Students and tutors can normally cancel until 24 hours before the start. The lesson page shows the exact deadline. To change the time, cancel and book again.",
+  },
+  {
+    title: "Paying",
+    text: "Online payment is not available yet. There are no charges for cancelling.",
+  },
+  {
+    title: "Joining a lesson",
+    text: "mschools has no video calls yet, so lesson pages do not show a meeting link.",
+  },
+  {
+    title: "Courses",
+    text: "Open Courses, choose one and enrol. Courses are free at the moment. Follow the lessons under My learning at your own pace and mark them as completed. If you leave a course, your progress is kept.",
+  },
+  {
+    title: "Becoming a tutor",
+    text: "Open Become a tutor, fill in the application, upload your CV and submit it. You must be at least 18. An administrator reviews every application, may ask you a question, and decides. You see the result and the reason on the same page. After a rejection you can apply again.",
+  },
+  {
+    title: "Teaching",
+    text: "After approval, complete your Tutor profile, add Services with your prices, and set your Availability. Students find you once your profile is visible and a service is active. You can also publish courses under My courses.",
+  },
+  {
+    title: "Your account",
+    text: "Change your details, picture, password, time zone and emails under Profile. You can also delete your account there, after cancelling your upcoming lessons. Deleting cannot be undone.",
+  },
+] as const;
