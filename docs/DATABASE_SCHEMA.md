@@ -1,6 +1,6 @@
 # mschools database schema
 
-**Status: implemented** in `database/schema` and `database/migrations`, and tested on a local PostgreSQL 17 database. Not yet applied to Supabase.
+**Status: implemented** in `database/schema` and `database/migrations`, tested on a local PostgreSQL 17 database, and applied to the Supabase development project.
 
 The design has 37 tables: the 29 listed in section 16 of the [specification](IMPLEMENTATION_SPEC.md), plus 8 that its requirements imply (marked **added**).
 
