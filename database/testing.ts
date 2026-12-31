@@ -58,6 +58,8 @@ export async function createTestDatabase() {
 
   return {
     url: url.href,
+    /** Address that connects as mschools_api, for starting a real backend. */
+    apiUrl: apiUrl.href,
     /** Connected as the owner, for arranging test data. */
     db: owner.db,
     /** Connected as mschools_api, the role the backend uses. */

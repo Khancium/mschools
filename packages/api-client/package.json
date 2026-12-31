@@ -17,7 +17,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@mschools/types": "workspace:*"
+    "@mschools/types": "workspace:*",
+    "@mschools/validation": "workspace:*"
   },
   "devDependencies": {
     "@mschools/config": "workspace:*",

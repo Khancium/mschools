@@ -470,7 +470,7 @@ The exclusion constraints need the `btree_gist` extension.
 
 ## 8. Data lifecycle
 
-- **Accounts** are never hard-deleted. Deletion sets `DEACTIVATED`, removes the Auth identity, and clears email, contact details, picture and biography. The name becomes a placeholder. Bookings and audit entries keep pointing to the anonymised row.
+- **Accounts** are never hard-deleted. Deletion sets `DEACTIVATED`, removes the Auth identity, and clears email, contact details, picture and biography. It is refused while a lesson is upcoming or an admin role is held. The name becomes a placeholder. Bookings and audit entries keep pointing to the anonymised row.
 - **Application personal data and documents** are erased with the account. Documents of rejected applicants are otherwise kept indefinitely, with no automatic deletion.
 - **Services, modules and lessons** are archived so bookings and progress stay valid.
 - **Bookings, events and audit logs** are kept permanently.

@@ -1,4 +1,5 @@
 import {
+  ACCOUNT_STATUSES,
   BOOKING_STATUSES,
   COURSE_STATUSES,
   ROLES,
@@ -7,7 +8,7 @@ import {
 import { pgEnum } from "drizzle-orm/pg-core";
 
 export const appRole = pgEnum("app_role", ROLES);
-export const accountStatus = pgEnum("account_status", ["ACTIVE", "SUSPENDED", "DEACTIVATED"]);
+export const accountStatus = pgEnum("account_status", ACCOUNT_STATUSES);
 export const applicationStatus = pgEnum("application_status", TUTOR_APPLICATION_STATUSES);
 export const documentType = pgEnum("document_type", ["CV", "QUALIFICATION", "SUPPORTING", "OTHER"]);
 export const tutorProfileStatus = pgEnum("tutor_profile_status", ["ACTIVE", "HIDDEN", "SUSPENDED"]);

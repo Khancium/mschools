@@ -1,8 +1,21 @@
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+
 export default function HomePage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-2 p-6">
-      <h1 className="text-3xl font-semibold">mschools</h1>
-      <p className="text-muted-foreground">In development.</p>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-6 text-center">
+      <div className="grid gap-2">
+        <h1 className="text-3xl font-semibold">mschools</h1>
+        <p className="text-muted-foreground">Online tutoring and learning.</p>
+      </div>
+      <div className="flex gap-3">
+        <Link href="/register" className={buttonVariants()}>
+          Create account
+        </Link>
+        <Link href="/login" className={buttonVariants({ variant: "outline" })}>
+          Sign in
+        </Link>
+      </div>
     </main>
   );
 }

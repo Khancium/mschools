@@ -19,7 +19,7 @@ pnpm dev
 - Web: http://localhost:3000
 - API: http://localhost:4000/api/v1/health
 
-The defaults in `.env.example` use the local Docker database. The backend also needs `SUPABASE_URL`, because it verifies sign-in tokens with that project's public keys.
+The defaults in `.env.example` use the local Docker database. Sign-in also needs `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` from a Supabase project.
 
 ## Commands
 
@@ -37,6 +37,7 @@ The defaults in `.env.example` use the local Docker database. The backend also n
 | `pnpm db:seed:dev`                                       | Also add sample data. Local databases only                                  |
 | `pnpm db:grant-super-admin <email>`                      | Make a registered account the first superadmin. Works once                  |
 | `pnpm db:test`                                           | Run the database and API integration tests. Needs `pnpm db:up`              |
+| `pnpm e2e`                                               | Run the browser tests. Needs `pnpm db:up`, and `pnpm dev` must be stopped   |
 
 Add `--filter @mschools/backend` after `pnpm` to run a workspace's own script.
 
@@ -53,7 +54,7 @@ Add `--filter @mschools/backend` after `pnpm` to run a workspace's own script.
 | `packages/constants`  | Roles, statuses and API prefix                         |
 | `packages/config`     | Shared TypeScript and ESLint configuration             |
 | `database`            | Schema, migrations and seeds, used only by the backend |
-| `tests`               | End-to-end tests, added with the first web features    |
+| `tests`               | Browser tests of complete user journeys                |
 
 ## Rules
 

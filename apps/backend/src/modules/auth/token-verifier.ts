@@ -2,8 +2,13 @@ import { createRemoteJWKSet, errors, jwtVerify, type JWTVerifyGetKey } from "jos
 import { z } from "zod";
 import { AppError, unauthenticated } from "../../utils/errors.js";
 
-/** Returns the user ID from a valid access token, and throws otherwise. */
-export type VerifyToken = (token: string) => Promise<string>;
+export interface Identity {
+  userId: string;
+  email: string | null;
+}
+
+/** Returns the identity in a valid access token, and throws otherwise. */
+export type VerifyToken = (token: string) => Promise<Identity>;
 
 const INVALID_TOKEN_CODES = new Set([
   errors.JWTExpired.code,
@@ -34,7 +39,10 @@ export function createTokenVerifier(
         requiredClaims: ["sub", "exp"],
       });
       const userId = z.uuid().safeParse(payload.sub);
-      if (userId.success) return userId.data;
+      if (userId.success) {
+        const email = z.email().safeParse(payload.email);
+        return { userId: userId.data, email: email.success ? email.data : null };
+      }
     } catch (error) {
       if (!(error instanceof errors.JOSEError && INVALID_TOKEN_CODES.has(error.code))) {
         throw Object.assign(

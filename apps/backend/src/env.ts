@@ -9,6 +9,7 @@ const envSchema = z.object({
   APP_URL: z.url().transform((url) => new URL(url).origin),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   SUPABASE_URL: z.url().transform((url) => new URL(url).origin),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(20),
 });
 
 export type Env = z.infer<typeof envSchema>;

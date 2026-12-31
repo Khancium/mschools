@@ -17,6 +17,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@mschools/constants": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {

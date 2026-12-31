@@ -3,6 +3,7 @@ packages:
   - apps/backend
   - packages/*
   - database
+  - tests
 
 catalog:
   "@types/node": ^24.0.0

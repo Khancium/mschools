@@ -23,7 +23,8 @@
     "db:seed:dev": "pnpm --filter @mschools/database seed:dev",
     "db:test": "turbo run test:db",
     "db:api-login": "pnpm --filter @mschools/database setup:api-login",
-    "db:grant-super-admin": "pnpm --filter @mschools/database grant:super-admin"
+    "db:grant-super-admin": "pnpm --filter @mschools/database grant:super-admin",
+    "e2e": "turbo run e2e"
   },
   "devDependencies": {
     "prettier": "^3.10.3",

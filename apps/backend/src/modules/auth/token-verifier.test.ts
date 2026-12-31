@@ -29,8 +29,12 @@ const token = (claims: Record<string, unknown> = {}, signer = key) =>
 
 const rejected = { statusCode: 401, code: "UNAUTHENTICATED" };
 
-it("returns the user ID of a valid token", async () => {
-  await expect(verify(await token())).resolves.toBe(userId);
+it("returns the identity in a valid token", async () => {
+  await expect(verify(await token({ email: "a@example.com" }))).resolves.toEqual({
+    userId,
+    email: "a@example.com",
+  });
+  await expect(verify(await token())).resolves.toEqual({ userId, email: null });
 });
 
 it.each([
