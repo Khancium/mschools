@@ -2,6 +2,7 @@ import {
   DOCUMENT_TYPES,
   LANGUAGE_LEVELS,
   LESSON_DURATIONS,
+  MIN_TUTOR_AGE,
   QUALIFICATION_TYPES,
   STUDENT_GROUPS,
   TEACHING_FORMATS,
@@ -74,10 +75,17 @@ export type SaveApplicationInput = z.infer<typeof saveApplicationSchema>;
 const required = (message: string) => z.string(message).trim().min(1, message);
 const unique = (values: readonly unknown[]) => new Set(values).size === values.length;
 
+/** The latest birth date of someone who is old enough today, in UTC. ISO dates sort as text. */
+const latestBirthDate = () => {
+  const today = new Date().toISOString().slice(0, 10);
+  return `${Number(today.slice(0, 4)) - MIN_TUTOR_AGE}${today.slice(4)}`;
+};
+
 const birthDateSchema = z.iso
   .date("Enter your date of birth")
-  .refine((date) => date >= "1900-01-01" && date < new Date().toISOString().slice(0, 10), {
-    error: "Enter a valid date of birth",
+  .refine((date) => date >= "1900-01-01", { error: "Enter a valid date of birth" })
+  .refine((date) => date <= latestBirthDate(), {
+    error: `Tutors must be at least ${MIN_TUTOR_AGE} years old`,
   });
 
 export const applicationSubmissionSchema = z.strictObject({

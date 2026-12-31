@@ -75,3 +75,6 @@ export type TeachingFormat = (typeof TEACHING_FORMATS)[number];
 
 /** Lesson lengths in minutes that applicants can choose. */
 export const LESSON_DURATIONS = [30, 45, 60, 90, 120] as const;
+
+/** Checked when an application is submitted, and again when it is approved. */
+export const MIN_TUTOR_AGE = 18;

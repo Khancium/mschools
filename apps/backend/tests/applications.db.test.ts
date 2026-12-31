@@ -189,6 +189,18 @@ describe("drafts", () => {
     );
   });
 
+  it("refuses applicants under 18", async () => {
+    const { userId, id } = await draft();
+    const year = new Date().getUTCFullYear() - 17;
+    await call(userId, "PATCH", `/applications/${id}`, {
+      ...content,
+      dateOfBirth: `${year}-01-01`,
+    });
+    const result = await call(userId, "POST", `/applications/${id}/submit`);
+    expect(result.status).toBe(400);
+    expect(result.paths).toEqual(["/dateOfBirth"]);
+  });
+
   it("requires a CV", async () => {
     const { userId, id } = await draft();
     await call(userId, "PATCH", `/applications/${id}`, content);

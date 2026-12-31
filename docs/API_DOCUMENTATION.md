@@ -65,7 +65,7 @@ Deletion is refused with `UPCOMING_BOOKINGS` while a lesson is planned, and with
 
 `DRAFT` → `PENDING` → `UNDER_REVIEW` → `APPROVED` or `REJECTED`. The applicant can withdraw at any point before the decision, and can apply again after a withdrawal or a rejection. A user has one open application at a time.
 
-A draft may be incomplete. Submitting checks everything, including the date of birth and a CV, and lists each gap in `details`. After that the content cannot change. While a reviewer waits for an answer, the applicant can add files.
+A draft may be incomplete. Submitting checks everything, including a CV and a date of birth that makes the applicant at least 18, and lists each gap in `details`. After that the content cannot change. While a reviewer waits for an answer, the applicant can add files.
 
 ## Files
 
