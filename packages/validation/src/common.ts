@@ -16,3 +16,19 @@ export const phoneSchema = z
   .string()
   .trim()
   .regex(/^\+?[0-9 ()-]{6,20}$/, "Enter a valid phone number");
+
+function isIanaTimeZone(value: string): boolean {
+  // Intl also accepts fixed offsets such as "+05:00", which carry no DST rules.
+  if (/^[+-]/.test(value)) return false;
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export const timeZoneSchema = z
+  .string()
+  .min(1)
+  .refine(isIanaTimeZone, { error: "Must be an IANA time zone, for example Asia/Karachi" });

@@ -87,3 +87,28 @@ export type TutorProfileStatus = (typeof TUTOR_PROFILE_STATUSES)[number];
 export const MAX_TRIAL_MINUTES = 30;
 export const MAX_BASE_PRICE_MINOR = 1_000_000;
 export const MAX_SERVICES_PER_TUTOR = 30;
+
+export const BOOKING_CANCELLATION_REASONS = [
+  "SCHEDULE_CONFLICT",
+  "ILLNESS",
+  "DISPUTE",
+  "POLICY",
+  "OTHER",
+] as const;
+export type BookingCancellationReason = (typeof BOOKING_CANCELLATION_REASONS)[number];
+
+/** Reasons that only administrators can give. */
+export const ADMIN_CANCELLATION_REASONS: readonly BookingCancellationReason[] = [
+  "DISPUTE",
+  "POLICY",
+];
+
+export const BOOKING_PARTIES = ["STUDENT", "TUTOR"] as const;
+export type BookingParty = (typeof BOOKING_PARTIES)[number];
+
+export const AVAILABILITY_EXCEPTION_TYPES = ["AVAILABLE", "UNAVAILABLE"] as const;
+export type AvailabilityExceptionType = (typeof AVAILABILITY_EXCEPTION_TYPES)[number];
+
+/** Lessons start on full and half hours of the tutor's clock. */
+export const SLOT_STEP_MINUTES = 30;
+export const MAX_AVAILABILITY_EXCEPTIONS = 100;

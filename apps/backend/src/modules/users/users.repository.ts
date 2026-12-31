@@ -96,7 +96,7 @@ export async function getOverview(db: Database, userId: string): Promise<UserOve
     db.$count(
       bookings,
       and(
-        eq(bookings.studentId, userId),
+        or(eq(bookings.studentId, userId), eq(bookings.tutorId, userId)),
         inArray(bookings.status, ["PENDING_CONFIRMATION", "CONFIRMED"]),
         gt(bookings.endsAt, sql`now()`),
       ),

@@ -48,7 +48,9 @@
 - An `ADMIN` can change only settings marked `admin_editable`.
 - Tutors can hide and show their own profile. Only an admin can suspend a tutor profile or end the suspension, and never their own.
 - A tutor cannot book their own service.
-- A student cannot hold two lessons at the same time.
+- Nobody can hold two lessons at the same time, whether learning or teaching.
+- A student can have one free trial with each tutor.
+- Tutors can report only an absent student. Admins can report either party.
 - Students and tutors can cancel only at least 24 hours before a lesson. Admins can cancel at any time.
 - AI features never hold a role and cannot decide applications or grant access.
 

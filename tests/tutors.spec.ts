@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { ADMIN_EMAIL, TUTOR_EMAIL } from "./accounts.ts";
-import { heading, signIn } from "./steps.ts";
+import { heading, registerNewUser, signIn } from "./steps.ts";
 
 // One tutor is shared, so these journeys run in order.
 test.describe.configure({ mode: "serial" });
@@ -108,4 +108,110 @@ test("an admin suspends a tutor profile", async ({ page, browser }) => {
 
   await page.getByRole("button", { name: "End suspension" }).click();
   await expect(page.getByRole("heading", { name: "Sample Tutor: Visible" })).toBeVisible();
+});
+
+test("a student books and cancels a lesson in their own time zone", async ({ page, browser }) => {
+  const tutor = page;
+  await signIn(tutor, TUTOR_EMAIL);
+  await tutor.getByRole("link", { name: "Availability" }).click();
+  // One hour behind the student in Karachi. Neither zone changes its clocks.
+  await tutor.getByLabel("Time zone of these times").selectOption("Asia/Dubai");
+  await tutor.getByRole("button", { name: "Add times on Monday" }).click();
+  const monday = tutor.getByRole("group", { name: "Monday" });
+  await monday.getByLabel("From", { exact: true }).selectOption("12:00");
+  await monday.getByLabel("To", { exact: true }).selectOption("10:00");
+  await tutor.getByRole("button", { name: "Save availability" }).click();
+  await expect(monday.getByLabel("To", { exact: true })).toHaveAttribute("aria-invalid", "true");
+  await monday.getByLabel("From", { exact: true }).selectOption("10:00");
+  await monday.getByLabel("To", { exact: true }).selectOption("12:00");
+  await tutor.getByLabel("Break after each lesson (minutes)").fill("0");
+  // Far enough ahead to cancel, whatever notice another test sets.
+  await tutor.getByLabel("Shortest notice (hours)").fill("72");
+  await tutor.getByRole("button", { name: "Save availability" }).click();
+  await expect(tutor.getByText("Availability saved.")).toBeVisible();
+
+  const visitor = await (await browser.newContext()).newPage();
+  await visitor.goto("/tutors/sample-tutor");
+  await visitor.getByRole("link", { name: /Book 60 minutes/ }).click();
+  const firstDay = await visitor.getByRole("region").first().getAttribute("aria-label");
+  const visitorDay = visitor.getByRole("region", { name: firstDay ?? "" });
+  await visitorDay.getByRole("button", { name: "11:00" }).click();
+  await expect(visitor.getByRole("heading", { name: "Sign in to book" })).toBeVisible();
+
+  const student = await (await browser.newContext()).newPage();
+  const { name } = await registerNewUser(student);
+  await student.goto("/tutors/sample-tutor");
+  await student.getByRole("link", { name: /Book 60 minutes/ }).click();
+  await expect(student.getByText("Times are shown in Asia/Karachi.")).toBeVisible();
+  const day = student.getByRole("region").first();
+  await expect(day.getByRole("button")).toHaveText(["11:00", "11:30", "12:00"]);
+  await day.getByRole("button", { name: "11:00" }).click();
+  await student.getByLabel("Message to the tutor (optional)").fill("I need help with interviews.");
+  await student.getByRole("button", { name: "Confirm booking" }).click();
+  await expect(
+    student.getByRole("heading", { name: "Individual English lesson: Confirmed" }),
+  ).toBeVisible();
+  await expect(student.getByText(/11:00 to 12:00 \(Asia\/Karachi\)/)).toBeVisible();
+  await expect(student.getByText("No payment has been taken.")).toBeVisible();
+  await expect(student.getByText("$20.00")).toHaveCount(0);
+
+  // The overlapping times are gone.
+  await visitor.reload();
+  await expect(visitorDay.getByRole("button")).toHaveText(["12:00"]);
+
+  await tutor.getByRole("link", { name: "Lessons", exact: true }).click();
+  await tutor.getByRole("row", { name }).getByRole("link").click();
+  await expect(tutor.getByText("I need help with interviews.")).toBeVisible();
+  await expect(tutor.getByText("$20.00")).toBeVisible();
+
+  student.on("dialog", (dialog) => void dialog.accept());
+  await student.getByLabel("Reason").selectOption({ label: "Illness" });
+  await student.getByRole("button", { name: "Cancel lesson" }).click();
+  await expect(student.getByRole("heading", { name: /Cancelled by the student/ })).toBeVisible();
+  await visitor.reload();
+  await expect(visitorDay.getByRole("button")).toHaveText(["11:00", "11:30", "12:00"]);
+});
+
+test("a day off removes lesson times, and an admin cancels a booking", async ({
+  page,
+  browser,
+}) => {
+  const student = await (await browser.newContext()).newPage();
+  const { name } = await registerNewUser(student);
+  await student.goto("/tutors/sample-tutor");
+  await student.getByRole("link", { name: /Book 60 minutes/ }).click();
+  const days = student.getByRole("region");
+  const firstDay = (await days.first().getAttribute("aria-label")) ?? "";
+  await days.first().getByRole("button", { name: "11:00" }).click();
+  await student.getByRole("button", { name: "Confirm booking" }).click();
+  await expect(student.getByRole("heading", { name: /: Confirmed/ })).toBeVisible();
+
+  const tutor = await (await browser.newContext()).newPage();
+  await signIn(tutor, TUTOR_EMAIL);
+  await tutor.getByRole("link", { name: "Availability" }).click();
+  const [, dayNumber, month, year] = firstDay.replace(",", "").split(" ");
+  const date = new Date(`${dayNumber} ${month} ${year} UTC`).toISOString().slice(0, 10);
+  await tutor.getByLabel("First day").fill(date);
+  await tutor.getByRole("button", { name: "Add change" }).click();
+  await expect(tutor.getByText("Off", { exact: true })).toBeVisible();
+  const visitor = await (await browser.newContext()).newPage();
+  await visitor.goto("/tutors/sample-tutor");
+  await visitor.getByRole("link", { name: /Book 60 minutes/ }).click();
+  await expect(visitor.getByRole("region").first()).toBeVisible();
+  await expect(visitor.getByRole("region", { name: firstDay })).toHaveCount(0);
+
+  await signIn(page, ADMIN_EMAIL);
+  page.on("dialog", (dialog) => void dialog.accept());
+  await page.getByRole("link", { name: "Bookings", exact: true }).click();
+  await page.getByLabel("Name, email or booking number").fill(name);
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page.getByRole("row", { name: /Confirmed/ })).toHaveCount(1);
+  await page.getByRole("row", { name }).getByRole("link").click();
+  await page.getByLabel("Reason").selectOption({ label: "Platform rules" });
+  await page.getByRole("button", { name: "Cancel lesson" }).click();
+  await expect(page.getByRole("heading", { name: /Cancelled by an administrator/ })).toBeVisible();
+
+  await student.reload();
+  await expect(student.getByText("Platform rules")).toBeVisible();
+  await expect(student.getByRole("button", { name: "Cancel lesson" })).toHaveCount(0);
 });

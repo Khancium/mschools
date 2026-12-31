@@ -10,7 +10,7 @@ Phases run in order. Each one is reported and approved before the next begins. F
 | 3     | User management and profiles          | Done        |
 | 4     | Tutor applications and administration | Done        |
 | 5     | Tutor profiles and services           | Done        |
-| 6     | Scheduling and booking                | Not started |
+| 6     | Scheduling and booking                | Done        |
 | 7     | Courses and learning management       | Not started |
 | 8     | Notifications and automation          | Not started |
 | 9     | AI-assisted functionality             | Not started |
@@ -20,7 +20,7 @@ Payments and video conferencing are outside the initial release.
 
 ## Next
 
-Phase 6: tutor availability, lesson slots and bookings.
+Phase 7: courses and learning management.
 
 ## Tools added later
 

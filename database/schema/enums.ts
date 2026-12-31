@@ -1,5 +1,8 @@
 import {
   ACCOUNT_STATUSES,
+  AVAILABILITY_EXCEPTION_TYPES,
+  BOOKING_CANCELLATION_REASONS,
+  BOOKING_PARTIES,
   BOOKING_STATUSES,
   COURSE_STATUSES,
   DOCUMENT_TYPES,
@@ -17,10 +20,10 @@ export const documentType = pgEnum("document_type", DOCUMENT_TYPES);
 export const tutorProfileStatus = pgEnum("tutor_profile_status", TUTOR_PROFILE_STATUSES);
 export const languageUse = pgEnum("language_use", ["TEACHES", "SPEAKS"]);
 export const qualificationType = pgEnum("qualification_type", QUALIFICATION_TYPES);
-export const availabilityExceptionType = pgEnum("availability_exception_type", [
-  "AVAILABLE",
-  "UNAVAILABLE",
-]);
+export const availabilityExceptionType = pgEnum(
+  "availability_exception_type",
+  AVAILABILITY_EXCEPTION_TYPES,
+);
 export const calendarProvider = pgEnum("calendar_provider", ["GOOGLE"]);
 export const calendarConnectionStatus = pgEnum("calendar_connection_status", [
   "ACTIVE",
@@ -28,14 +31,11 @@ export const calendarConnectionStatus = pgEnum("calendar_connection_status", [
   "REVOKED",
 ]);
 export const bookingStatus = pgEnum("booking_status", BOOKING_STATUSES);
-export const bookingCancellationReason = pgEnum("booking_cancellation_reason", [
-  "SCHEDULE_CONFLICT",
-  "ILLNESS",
-  "DISPUTE",
-  "POLICY",
-  "OTHER",
-]);
-export const bookingParty = pgEnum("booking_party", ["STUDENT", "TUTOR"]);
+export const bookingCancellationReason = pgEnum(
+  "booking_cancellation_reason",
+  BOOKING_CANCELLATION_REASONS,
+);
+export const bookingParty = pgEnum("booking_party", BOOKING_PARTIES);
 export const courseLevel = pgEnum("course_level", [
   "BEGINNER",
   "INTERMEDIATE",

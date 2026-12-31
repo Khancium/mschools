@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/avatar";
+import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Facts } from "@/components/ui/table";
 import { languageLevelLabel, priceLabel, qualificationTypeLabel } from "@/lib/labels";
@@ -48,7 +49,7 @@ export default async function TutorPage({ params }: Props) {
         )}
         <ul className="grid gap-6">
           {tutor.services.map((service) => (
-            <Service key={service.id} service={service} />
+            <Service key={service.id} slug={tutor.slug} service={service} />
           ))}
         </ul>
       </Card>
@@ -100,7 +101,7 @@ export default async function TutorPage({ params }: Props) {
   );
 }
 
-function Service({ service }: { service: PublicService }) {
+function Service({ slug, service }: { slug: string; service: PublicService }) {
   return (
     <li className="grid gap-2 text-sm">
       <div>
@@ -111,9 +112,14 @@ function Service({ service }: { service: PublicService }) {
       {service.introduction && <p className="whitespace-pre-line">{service.introduction}</p>}
       <ul className="flex flex-wrap gap-2">
         {service.durations.map(({ id, durationMinutes, studentPriceMinor }) => (
-          <li key={id} className="rounded-md border px-3 py-1">
-            {durationMinutes} minutes:{" "}
-            <strong>{priceLabel(studentPriceMinor, service.currency)}</strong>
+          <li key={id}>
+            <Link
+              href={`/tutors/${slug}/book?lesson=${id}`}
+              className={buttonVariants({ variant: "outline", className: "gap-1" })}
+            >
+              Book {durationMinutes} minutes:{" "}
+              <strong>{priceLabel(studentPriceMinor, service.currency)}</strong>
+            </Link>
           </li>
         ))}
       </ul>

@@ -424,12 +424,11 @@ The backend enforces these. Every change writes an event row in the same transac
 
 Approval is one transaction: update the application, create the tutor profile, grant `TUTOR`, then write the event, audit entry and notification. A rejected or withdrawn applicant can start a new application.
 
-**Bookings** are confirmed automatically. The tutor does not approve them.
+**Bookings** are confirmed automatically. The tutor does not approve them. The API creates them directly as `CONFIRMED`, so `DRAFT` and `EXPIRED` are not used yet. They are reserved for a future payment step.
 
 | From        | To                     | Actor                                        |
 | ----------- | ---------------------- | -------------------------------------------- |
-| `DRAFT`     | `CONFIRMED`            | Student, if the slot is still free           |
-| `DRAFT`     | `EXPIRED`              | System, for abandoned drafts                 |
+| None        | `CONFIRMED`            | Student, if the slot is still free           |
 | `CONFIRMED` | `CANCELLED_BY_STUDENT` | Student, at least 24 hours before the lesson |
 | `CONFIRMED` | `CANCELLED_BY_TUTOR`   | Tutor, at least 24 hours before the lesson   |
 | `CONFIRMED` | `CANCELLED_BY_ADMIN`   | Admin, at any time                           |
@@ -442,7 +441,7 @@ All other statuses are final. The 24 hours come from `booking.cancellation_notic
 
 ## 6. Preventing double booking
 
-1. A `DRAFT` booking holds no time. Confirming it inserts the reservation in the same transaction.
+1. A booking and its reservation are inserted in the same transaction.
 2. The exclusion constraint rejects an overlapping reservation, even for simultaneous requests. The API returns `409 Conflict`.
 3. The buffer is added after each lesson only. Adding it on both sides would double the gap.
 4. Cancelling sets `released_at` in the same transaction, which frees the slot.
@@ -484,6 +483,13 @@ No tables are proposed for these. The integration points are:
 - Video sessions and attendance will reference `bookings.id`.
 - Payment state will have its own tables. It will not be added to `booking_status`.
 
+The backend holds the parameters of a future video service in `apps/backend/src/modules/video/video-provider.ts`. It is a contract only: nothing implements or calls it, and no page shows a meeting link. To add a service later:
+
+1. Write a `VideoProvider` for the chosen service, with its keys in the environment.
+2. Add a migration with `video_sessions` (one for each booking, with the provider's name and session ID) and `video_attendance`.
+3. Create the session after a booking is confirmed, and close it after a cancellation. Do both outside the booking transaction, so an outage of the service never blocks a booking.
+4. Add an endpoint under `/bookings/:id` that gives the student and the tutor a personal, short-lived link.
+
 ## 10. Migration strategy
 
 1. Define tables in `database/schema`, one file per section 4 area. Generate SQL with `drizzle-kit generate` and commit it under `database/migrations`.
@@ -515,6 +521,9 @@ A new table needs its own grant and policy for `mschools_api` in the same migrat
 | Tutor confirmation                           | None. Bookings are confirmed automatically                           |
 | Launch currency                              | USD                                                                  |
 | Free lessons                                 | Only trials of up to 30 minutes                                      |
+| Trials per student                           | One with each tutor. Cancelled trials do not count                   |
+| Place of the lesson                          | Not shown yet. Only the parameters for a future video service exist  |
+| Lesson start times                           | Full and half hours of the tutor's clock                             |
 | Minimum age of tutors                        | 18                                                                   |
 | Date of birth on applications                | Mandatory on submission                                              |
 | Documents of rejected applicants             | Kept indefinitely, unless the account is deleted                     |

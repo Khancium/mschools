@@ -19,6 +19,8 @@ import type { VerifyToken } from "./modules/auth/token-verifier.js";
 import { healthRoutes } from "./modules/health/health.routes.js";
 import { profileRoutes } from "./modules/profiles/profiles.routes.js";
 import { referenceRoutes } from "./modules/reference/reference.routes.js";
+import { availabilityRoutes } from "./modules/availability/availability.routes.js";
+import { bookingRoutes } from "./modules/bookings/bookings.routes.js";
 import { serviceRoutes } from "./modules/services/services.routes.js";
 import { tutorRoutes } from "./modules/tutors/tutors.routes.js";
 import { adminUserRoutes } from "./modules/users/admin-users.routes.js";
@@ -80,6 +82,8 @@ export function buildApp({
       api.register(applicationRoutes, { db, storage });
       api.register(tutorRoutes, { db, storage });
       api.register(serviceRoutes, { db });
+      api.register(availabilityRoutes, { db });
+      api.register(bookingRoutes, { db });
       api.register(adminRoutes, { db });
       api.register(adminApplicationRoutes, { db, storage });
       api.register(adminUserRoutes, { db });
