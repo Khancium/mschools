@@ -26,8 +26,9 @@ beforeAll(async () => {
     // Real signatures are covered by the token verifier tests.
     verifyToken: async (token) => {
       if (token === "invalid") throw unauthenticated();
-      return token;
+      return { userId: token, email: `${token}@example.com` };
     },
+    deleteIdentity: async () => {},
     webOrigin,
   });
   app.register(async (probe) => {

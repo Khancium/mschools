@@ -5,6 +5,7 @@ const valid = {
   APP_URL: "http://localhost:3000/",
   DATABASE_URL: "postgres://user:pw@localhost:5432/db",
   SUPABASE_URL: "https://project.supabase.co",
+  SUPABASE_SERVICE_ROLE_KEY: "test-key-that-is-long-enough",
 };
 
 it("applies defaults, treats blanks as unset and normalises origins", () => {

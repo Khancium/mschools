@@ -1,0 +1,21 @@
+{
+  "name": "@mschools/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "e2e": "playwright test",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@mschools/backend": "workspace:*",
+    "@mschools/config": "workspace:*",
+    "@mschools/database": "workspace:*",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "jose": "^6.3.1",
+    "typescript": "catalog:"
+  }
+}

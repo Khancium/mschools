@@ -9,27 +9,41 @@ import {
   validatorCompiler,
   type ZodTypeProvider,
 } from "fastify-type-provider-zod";
-import { createAuthenticate } from "./middleware/authenticate.js";
+import { createAuthenticate, createIdentify } from "./middleware/authenticate.js";
 import { registerErrorHandling } from "./middleware/error-handler.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 import type { VerifyToken } from "./modules/auth/token-verifier.js";
 import { healthRoutes } from "./modules/health/health.routes.js";
+import { profileRoutes } from "./modules/profiles/profiles.routes.js";
+import { referenceRoutes } from "./modules/reference/reference.routes.js";
+import { adminUserRoutes } from "./modules/users/admin-users.routes.js";
+import { userRoutes } from "./modules/users/users.routes.js";
+import type { DeleteIdentity } from "./services/supabase-admin.js";
 
 export interface AppDependencies {
   db: Database;
   verifyToken: VerifyToken;
+  deleteIdentity: DeleteIdentity;
   /** Browser origin allowed to call the API. */
   webOrigin: string;
   logger?: FastifyServerOptions["logger"];
 }
 
-export function buildApp({ db, verifyToken, webOrigin, logger = false }: AppDependencies) {
+export function buildApp({
+  db,
+  verifyToken,
+  deleteIdentity,
+  webOrigin,
+  logger = false,
+}: AppDependencies) {
   const app = Fastify({ logger }).withTypeProvider<ZodTypeProvider>();
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
   registerErrorHandling(app);
 
+  app.decorateRequest("identity", null);
   app.decorateRequest("account", null);
+  app.decorate("identify", createIdentify(verifyToken));
   app.decorate("authenticate", createAuthenticate(db, verifyToken));
 
   app.register(cors, {
@@ -51,7 +65,11 @@ export function buildApp({ db, verifyToken, webOrigin, logger = false }: AppDepe
     async (api) => {
       api.get("/openapi.json", { schema: { hide: true } }, async () => app.swagger());
       api.register(healthRoutes, { db });
-      api.register(authRoutes);
+      api.register(referenceRoutes, { db });
+      api.register(authRoutes, { db });
+      api.register(profileRoutes, { db });
+      api.register(userRoutes, { db, deleteIdentity });
+      api.register(adminUserRoutes, { db });
     },
     { prefix: API_PREFIX },
   );

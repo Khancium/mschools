@@ -1,7 +1,14 @@
-import { type Database, permissions, rolePermissions, userRoles, users } from "@mschools/database";
+import {
+  type Database,
+  permissions,
+  rolePermissions,
+  type Transaction,
+  userRoles,
+  users,
+} from "@mschools/database";
 import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
 
-export async function findAccount(db: Database, userId: string) {
+export async function findAccount(db: Database | Transaction, userId: string) {
   const [user] = await db
     .select({ id: users.id, email: users.email, status: users.status })
     .from(users)

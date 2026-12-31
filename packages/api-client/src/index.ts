@@ -1,4 +1,22 @@
-import type { ApiErrorBody, ApiSuccess, CurrentAccount, HealthStatus } from "@mschools/types";
+import type {
+  AdminRole,
+  ApiErrorBody,
+  ApiPage,
+  ApiSuccess,
+  CurrentAccount,
+  HealthStatus,
+  Language,
+  Profile,
+  UserDetail,
+  UserOverview,
+  UserSummary,
+} from "@mschools/types";
+import type {
+  RegisterAccountInput,
+  SuspendUserInput,
+  UpdateProfileInput,
+  UserListQuery,
+} from "@mschools/validation";
 
 export interface ApiClientOptions {
   /** Backend origin without the /api/v1 prefix. */
@@ -31,6 +49,13 @@ export class ApiError extends Error {
 function isErrorBody(value: unknown): value is ApiErrorBody {
   const error = (value as ApiErrorBody | null | undefined)?.error;
   return typeof error?.code === "string" && typeof error.message === "string";
+}
+
+function toQuery(values: Record<string, string | number | undefined>): string {
+  const pairs = Object.entries(values)
+    .filter((entry): entry is [string, string | number] => entry[1] !== undefined)
+    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`);
+  return pairs.length > 0 ? `?${pairs.join("&")}` : "";
 }
 
 /**
@@ -83,10 +108,44 @@ export function createApiClient(options: ApiClientOptions) {
     return body as T;
   }
 
+  const data = async <T>(path: string, init?: RequestOptions) =>
+    (await request<ApiSuccess<T>>(path, init)).data;
+
   return {
     request,
-    health: async () => (await request<ApiSuccess<HealthStatus>>("/health")).data,
-    me: async () => (await request<ApiSuccess<CurrentAccount>>("/auth/me")).data,
+    health: () => data<HealthStatus>("/health"),
+    languages: () => data<Language[]>("/languages"),
+
+    register: (body: RegisterAccountInput) =>
+      data<CurrentAccount>("/auth/register", { method: "POST", body }),
+    me: () => data<CurrentAccount>("/auth/me"),
+    overview: () => data<UserOverview>("/users/me/overview"),
+    deleteAccount: () => request<void>("/users/me", { method: "DELETE" }),
+
+    profile: () => data<Profile>("/profiles/me"),
+    updateProfile: (body: UpdateProfileInput) =>
+      data<Profile>("/profiles/me", { method: "PATCH", body }),
+
+    admin: {
+      users: (query: Partial<UserListQuery> = {}) =>
+        request<ApiPage<UserSummary>>(`/admin/users${toQuery(query)}`),
+      user: (id: string) => data<UserDetail>(`/admin/users/${encodeURIComponent(id)}`),
+      suspend: (id: string, body: SuspendUserInput) =>
+        data<UserDetail>(`/admin/users/${encodeURIComponent(id)}/suspend`, {
+          method: "POST",
+          body,
+        }),
+      reactivate: (id: string) =>
+        data<UserDetail>(`/admin/users/${encodeURIComponent(id)}/reactivate`, { method: "POST" }),
+      grantRole: (id: string, role: AdminRole) =>
+        data<UserDetail>(`/superadmin/users/${encodeURIComponent(id)}/roles/${role}`, {
+          method: "PUT",
+        }),
+      revokeRole: (id: string, role: AdminRole) =>
+        data<UserDetail>(`/superadmin/users/${encodeURIComponent(id)}/roles/${role}`, {
+          method: "DELETE",
+        }),
+    },
   };
 }
 

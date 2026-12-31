@@ -1,16 +1,28 @@
 import type { Database } from "@mschools/database";
 import type { FastifyRequest } from "fastify";
 import { type Account, findAccount } from "../modules/auth/auth.repository.js";
-import type { VerifyToken } from "../modules/auth/token-verifier.js";
+import type { Identity, VerifyToken } from "../modules/auth/token-verifier.js";
 import { AppError, unauthenticated } from "../utils/errors.js";
 
 declare module "fastify" {
   interface FastifyRequest {
+    identity: Identity | null;
     account: Account | null;
   }
   interface FastifyInstance {
+    /** Accepts any valid token, including one without an mschools account. */
+    identify: (request: FastifyRequest) => Promise<void>;
+    /** Requires an active mschools account. */
     authenticate: (request: FastifyRequest) => Promise<void>;
   }
+}
+
+export function createIdentify(verifyToken: VerifyToken) {
+  return async (request: FastifyRequest) => {
+    const token = /^Bearer ([^\s]+)$/i.exec(request.headers.authorization ?? "")?.[1];
+    if (!token) throw unauthenticated();
+    request.identity = await verifyToken(token);
+  };
 }
 
 /**
@@ -18,11 +30,11 @@ declare module "fastify" {
  * read from the database on every request, so changes apply immediately.
  */
 export function createAuthenticate(db: Database, verifyToken: VerifyToken) {
-  return async (request: FastifyRequest) => {
-    const token = /^Bearer ([^\s]+)$/i.exec(request.headers.authorization ?? "")?.[1];
-    if (!token) throw unauthenticated();
+  const identify = createIdentify(verifyToken);
 
-    const account = await findAccount(db, await verifyToken(token));
+  return async (request: FastifyRequest) => {
+    await identify(request);
+    const account = await findAccount(db, currentIdentity(request).userId);
     if (!account) {
       throw new AppError(403, "ACCOUNT_NOT_REGISTERED", "Complete your registration to continue");
     }
@@ -31,6 +43,11 @@ export function createAuthenticate(db: Database, verifyToken: VerifyToken) {
     }
     request.account = account;
   };
+}
+
+export function currentIdentity(request: FastifyRequest): Identity {
+  if (!request.identity) throw unauthenticated();
+  return request.identity;
 }
 
 /** The signed-in account, for routes protected by authenticate. */
