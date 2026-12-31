@@ -10,6 +10,7 @@ import {
   tutorApplicationNotes,
   tutorApplications,
   tutorAvailability,
+  tutorDocuments,
   tutorLanguages,
   tutorProfiles,
   tutorQualifications,
@@ -23,6 +24,7 @@ import { and, eq, gt, inArray, isNotNull, or, sql } from "drizzle-orm";
 import type { FastifyRequest } from "fastify";
 import { currentAccount } from "../../middleware/authenticate.js";
 import { recordAudit } from "../../services/audit.js";
+import type { FileStorage } from "../../services/file-storage.js";
 import type { DeleteIdentity } from "../../services/supabase-admin.js";
 import { AppError } from "../../utils/errors.js";
 import { lockAccount } from "./users.repository.js";
@@ -35,6 +37,7 @@ export async function deleteOwnAccount(
   db: Database,
   request: FastifyRequest,
   deleteIdentity: DeleteIdentity,
+  storage: FileStorage,
 ) {
   const userId = currentAccount(request).id;
 
@@ -67,12 +70,16 @@ export async function deleteOwnAccount(
       resourceType: "user",
       resourceId: userId,
     });
-    await eraseApplications(tx, userId);
+    const documentPaths = await eraseApplications(tx, userId);
     await eraseTutorProfile(tx, userId);
     await tx.update(bookings).set({ studentNote: null }).where(eq(bookings.studentId, userId));
     await tx.delete(notifications).where(eq(notifications.userId, userId));
     await tx.delete(calendarConnections).where(eq(calendarConnections.userId, userId));
     await tx.delete(userRoles).where(eq(userRoles.userId, userId));
+    const [profile] = await tx
+      .select({ avatarPath: userProfiles.avatarPath })
+      .from(userProfiles)
+      .where(eq(userProfiles.userId, userId));
     await tx
       .update(userProfiles)
       .set({
@@ -90,24 +97,32 @@ export async function deleteOwnAccount(
       .set({ email: null, status: "DEACTIVATED", anonymizedAt: new Date(), lastSeenAt: null })
       .where(eq(users.id, userId));
 
-    // Last, so a failure here undoes everything above.
+    // Outside systems come last, so a failure undoes the changes above and the
+    // user can try again. Removing a missing file is not an error.
+    await storage.remove("tutor-documents", documentPaths);
+    await storage.remove("avatars", profile?.avatarPath ? [profile.avatarPath] : []);
     await deleteIdentity(userId);
   });
 }
 
-/** Stored files are removed here too once document uploads exist (Phase 4). */
-async function eraseApplications(tx: Transaction, userId: string) {
+/** Returns the stored files that must be removed. */
+async function eraseApplications(tx: Transaction, userId: string): Promise<string[]> {
   const applications = await tx
     .select({ id: tutorApplications.id, status: tutorApplications.status })
     .from(tutorApplications)
     .where(eq(tutorApplications.userId, userId));
-  if (applications.length === 0) return;
+  if (applications.length === 0) return [];
 
   const ids = applications.map(({ id }) => id);
   await tx.delete(tutorApplicationNotes).where(inArray(tutorApplicationNotes.applicationId, ids));
   await tx
     .delete(tutorApplicationInfoRequests)
     .where(inArray(tutorApplicationInfoRequests.applicationId, ids));
+
+  const documents = await tx
+    .delete(tutorDocuments)
+    .where(inArray(tutorDocuments.applicationId, ids))
+    .returning({ storagePath: tutorDocuments.storagePath });
 
   const open = applications.filter(({ status }) =>
     ["DRAFT", "PENDING", "UNDER_REVIEW"].includes(status),
@@ -152,6 +167,7 @@ async function eraseApplications(tx: Transaction, userId: string) {
     .update(tutorApplications)
     .set({ decisionReason: "Erased" })
     .where(and(inArray(tutorApplications.id, ids), isNotNull(tutorApplications.decisionReason)));
+  return documents.map(({ storagePath }) => storagePath);
 }
 
 async function eraseTutorProfile(tx: Transaction, userId: string) {

@@ -13,6 +13,7 @@ import {
   requireRole,
 } from "../src/middleware/authorize.js";
 import { unauthenticated } from "../src/utils/errors.js";
+import { createMemoryStorage } from "./support.js";
 
 let database: TestDatabase;
 let app: ReturnType<typeof buildApp>;
@@ -29,6 +30,7 @@ beforeAll(async () => {
       return { userId: token, email: `${token}@example.com` };
     },
     deleteIdentity: async () => {},
+    storage: createMemoryStorage().storage,
     webOrigin,
   });
   app.register(async (probe) => {

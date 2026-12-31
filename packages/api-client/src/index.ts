@@ -1,4 +1,12 @@
 import type {
+  AdminOverview,
+  ApplicationReview,
+  ApplicationSummary,
+  AuditEntry,
+  FileLink,
+  PlatformSetting,
+  Specialization,
+  TutorApplication,
   AdminRole,
   ApiErrorBody,
   ApiPage,
@@ -12,11 +20,17 @@ import type {
   UserSummary,
 } from "@mschools/types";
 import type {
+  ApplicationListQuery,
+  AuditListQuery,
+  DocumentUploadQuery,
+  SaveApplicationInput,
   RegisterAccountInput,
   SuspendUserInput,
   UpdateProfileInput,
   UserListQuery,
 } from "@mschools/validation";
+
+const UPLOAD_TIMEOUT_MS = 90_000;
 
 export interface ApiClientOptions {
   /** Backend origin without the /api/v1 prefix. */
@@ -30,6 +44,9 @@ export interface ApiClientOptions {
 export interface RequestOptions {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
+  /** Sends the file itself as the request body, with its own type. */
+  file?: Blob;
+  timeoutMs?: number;
 }
 
 export class ApiError extends Error {
@@ -71,9 +88,10 @@ export function createApiClient(options: ApiClientOptions) {
     const token = await options.getAccessToken?.();
     if (token) headers.authorization = `Bearer ${token}`;
     if (init.body !== undefined) headers["content-type"] = "application/json";
+    if (init.file) headers["content-type"] = init.file.type;
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const timer = setTimeout(() => controller.abort(), init.timeoutMs ?? timeoutMs);
 
     let response: Response;
     let text: string;
@@ -81,7 +99,7 @@ export function createApiClient(options: ApiClientOptions) {
       response = await (options.fetch ?? globalThis.fetch)(`${base}${path}`, {
         method: init.method ?? "GET",
         headers,
-        body: init.body === undefined ? undefined : JSON.stringify(init.body),
+        body: init.file ?? (init.body === undefined ? undefined : JSON.stringify(init.body)),
         signal: controller.signal,
       });
       text = await response.text();
@@ -111,10 +129,19 @@ export function createApiClient(options: ApiClientOptions) {
   const data = async <T>(path: string, init?: RequestOptions) =>
     (await request<ApiSuccess<T>>(path, init)).data;
 
+  const review = (id: string, action: string, text?: string) =>
+    data<ApplicationReview>(`/admin/applications/${encodeURIComponent(id)}/${action}`, {
+      method: "POST",
+      ...(text !== undefined && { body: { text } }),
+    });
+  const application = (id: string) => `/applications/${encodeURIComponent(id)}`;
+
   return {
     request,
     health: () => data<HealthStatus>("/health"),
     languages: () => data<Language[]>("/languages"),
+
+    specializations: () => data<Specialization[]>("/specializations"),
 
     register: (body: RegisterAccountInput) =>
       data<CurrentAccount>("/auth/register", { method: "POST", body }),
@@ -126,7 +153,59 @@ export function createApiClient(options: ApiClientOptions) {
     updateProfile: (body: UpdateProfileInput) =>
       data<Profile>("/profiles/me", { method: "PATCH", body }),
 
+    setAvatar: (file: Blob) =>
+      data<Profile>("/profiles/me/avatar", { method: "PUT", file, timeoutMs: UPLOAD_TIMEOUT_MS }),
+    removeAvatar: () => data<Profile>("/profiles/me/avatar", { method: "DELETE" }),
+
+    applications: {
+      mine: () => data<TutorApplication | null>("/applications/me"),
+      create: () => data<TutorApplication>("/applications", { method: "POST" }),
+      save: (id: string, body: SaveApplicationInput) =>
+        data<TutorApplication>(application(id), { method: "PATCH", body }),
+      submit: (id: string) =>
+        data<TutorApplication>(`${application(id)}/submit`, { method: "POST" }),
+      withdraw: (id: string) =>
+        data<TutorApplication>(`${application(id)}/withdraw`, { method: "POST" }),
+      answer: (id: string, text: string) =>
+        data<TutorApplication>(`${application(id)}/info-response`, {
+          method: "POST",
+          body: { text },
+        }),
+      upload: (id: string, query: DocumentUploadQuery, file: Blob) =>
+        data<TutorApplication>(`${application(id)}/documents${toQuery(query)}`, {
+          method: "POST",
+          file,
+          timeoutMs: UPLOAD_TIMEOUT_MS,
+        }),
+      removeDocument: (id: string, documentId: string) =>
+        data<TutorApplication>(`${application(id)}/documents/${encodeURIComponent(documentId)}`, {
+          method: "DELETE",
+        }),
+      documentLink: (documentId: string) =>
+        data<FileLink>(`/applications/documents/${encodeURIComponent(documentId)}/link`, {
+          method: "POST",
+        }),
+    },
+
     admin: {
+      overview: () => data<AdminOverview>("/admin/overview"),
+      applications: (query: Partial<ApplicationListQuery> = {}) =>
+        request<ApiPage<ApplicationSummary>>(`/admin/applications${toQuery(query)}`),
+      application: (id: string) =>
+        data<ApplicationReview>(`/admin/applications/${encodeURIComponent(id)}`),
+      startReview: (id: string) => review(id, "start-review"),
+      addNote: (id: string, text: string) => review(id, "notes", text),
+      requestInfo: (id: string, text: string) => review(id, "request-info", text),
+      approve: (id: string) => review(id, "approve"),
+      reject: (id: string, reason: string) => review(id, "reject", reason),
+      auditLogs: (query: Partial<AuditListQuery> = {}) =>
+        request<ApiPage<AuditEntry>>(`/admin/audit-logs${toQuery(query)}`),
+      settings: () => data<PlatformSetting[]>("/admin/settings"),
+      updateSetting: (key: string, value: number) =>
+        data<PlatformSetting>(`/admin/settings/${encodeURIComponent(key)}`, {
+          method: "PUT",
+          body: { value },
+        }),
       users: (query: Partial<UserListQuery> = {}) =>
         request<ApiPage<UserSummary>>(`/admin/users${toQuery(query)}`),
       user: (id: string) => data<UserDetail>(`/admin/users/${encodeURIComponent(id)}`),

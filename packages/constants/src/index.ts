@@ -45,3 +45,36 @@ export const COUNTRY_CODES =
   "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(
     " ",
   );
+
+export const QUALIFICATION_TYPES = [
+  "EDUCATION",
+  "DEGREE",
+  "CERTIFICATION",
+  "PROFESSIONAL",
+] as const;
+export type QualificationType = (typeof QUALIFICATION_TYPES)[number];
+
+export const DOCUMENT_TYPES = ["CV", "QUALIFICATION", "SUPPORTING", "OTHER"] as const;
+export type DocumentType = (typeof DOCUMENT_TYPES)[number];
+
+export const DOCUMENT_MIME_TYPES = ["application/pdf", "image/jpeg", "image/png"] as const;
+export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
+export const MAX_APPLICATION_DOCUMENTS = 10;
+
+export const AVATAR_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+export const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+
+export const LANGUAGE_LEVELS = ["BASIC", "CONVERSATIONAL", "FLUENT", "NATIVE"] as const;
+export type LanguageLevel = (typeof LANGUAGE_LEVELS)[number];
+
+export const STUDENT_GROUPS = ["CHILDREN", "TEENAGERS", "ADULTS", "PROFESSIONALS"] as const;
+export type StudentGroup = (typeof STUDENT_GROUPS)[number];
+
+export const TEACHING_FORMATS = ["INDIVIDUAL", "GROUP", "BOTH"] as const;
+export type TeachingFormat = (typeof TEACHING_FORMATS)[number];
+
+/** Lesson lengths in minutes that applicants can choose. */
+export const LESSON_DURATIONS = [30, 45, 60, 90, 120] as const;
+
+/** Checked when an application is submitted, and again when it is approved. */
+export const MIN_TUTOR_AGE = 18;

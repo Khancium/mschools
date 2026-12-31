@@ -2,6 +2,8 @@ import {
   ACCOUNT_STATUSES,
   BOOKING_STATUSES,
   COURSE_STATUSES,
+  DOCUMENT_TYPES,
+  QUALIFICATION_TYPES,
   ROLES,
   TUTOR_APPLICATION_STATUSES,
 } from "@mschools/constants";
@@ -10,15 +12,10 @@ import { pgEnum } from "drizzle-orm/pg-core";
 export const appRole = pgEnum("app_role", ROLES);
 export const accountStatus = pgEnum("account_status", ACCOUNT_STATUSES);
 export const applicationStatus = pgEnum("application_status", TUTOR_APPLICATION_STATUSES);
-export const documentType = pgEnum("document_type", ["CV", "QUALIFICATION", "SUPPORTING", "OTHER"]);
+export const documentType = pgEnum("document_type", DOCUMENT_TYPES);
 export const tutorProfileStatus = pgEnum("tutor_profile_status", ["ACTIVE", "HIDDEN", "SUSPENDED"]);
 export const languageUse = pgEnum("language_use", ["TEACHES", "SPEAKS"]);
-export const qualificationType = pgEnum("qualification_type", [
-  "EDUCATION",
-  "DEGREE",
-  "CERTIFICATION",
-  "PROFESSIONAL",
-]);
+export const qualificationType = pgEnum("qualification_type", QUALIFICATION_TYPES);
 export const availabilityExceptionType = pgEnum("availability_exception_type", [
   "AVAILABLE",
   "UNAVAILABLE",

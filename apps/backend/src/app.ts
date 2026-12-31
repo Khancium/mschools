@@ -11,6 +11,9 @@ import {
 } from "fastify-type-provider-zod";
 import { createAuthenticate, createIdentify } from "./middleware/authenticate.js";
 import { registerErrorHandling } from "./middleware/error-handler.js";
+import { adminRoutes } from "./modules/admin/admin.routes.js";
+import { adminApplicationRoutes } from "./modules/applications/admin-applications.routes.js";
+import { applicationRoutes } from "./modules/applications/applications.routes.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 import type { VerifyToken } from "./modules/auth/token-verifier.js";
 import { healthRoutes } from "./modules/health/health.routes.js";
@@ -18,12 +21,14 @@ import { profileRoutes } from "./modules/profiles/profiles.routes.js";
 import { referenceRoutes } from "./modules/reference/reference.routes.js";
 import { adminUserRoutes } from "./modules/users/admin-users.routes.js";
 import { userRoutes } from "./modules/users/users.routes.js";
+import type { FileStorage } from "./services/file-storage.js";
 import type { DeleteIdentity } from "./services/supabase-admin.js";
 
 export interface AppDependencies {
   db: Database;
   verifyToken: VerifyToken;
   deleteIdentity: DeleteIdentity;
+  storage: FileStorage;
   /** Browser origin allowed to call the API. */
   webOrigin: string;
   logger?: FastifyServerOptions["logger"];
@@ -33,6 +38,7 @@ export function buildApp({
   db,
   verifyToken,
   deleteIdentity,
+  storage,
   webOrigin,
   logger = false,
 }: AppDependencies) {
@@ -67,8 +73,11 @@ export function buildApp({
       api.register(healthRoutes, { db });
       api.register(referenceRoutes, { db });
       api.register(authRoutes, { db });
-      api.register(profileRoutes, { db });
-      api.register(userRoutes, { db, deleteIdentity });
+      api.register(profileRoutes, { db, storage });
+      api.register(userRoutes, { db, deleteIdentity, storage });
+      api.register(applicationRoutes, { db, storage });
+      api.register(adminRoutes, { db });
+      api.register(adminApplicationRoutes, { db, storage });
       api.register(adminUserRoutes, { db });
     },
     { prefix: API_PREFIX },

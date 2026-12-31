@@ -24,7 +24,8 @@
     "db:test": "turbo run test:db",
     "db:api-login": "pnpm --filter @mschools/database setup:api-login",
     "db:grant-super-admin": "pnpm --filter @mschools/database grant:super-admin",
-    "e2e": "turbo run e2e"
+    "e2e": "turbo run e2e",
+    "storage:setup": "pnpm --filter @mschools/backend setup:storage"
   },
   "devDependencies": {
     "prettier": "^3.10.3",

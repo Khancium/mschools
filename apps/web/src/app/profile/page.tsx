@@ -8,6 +8,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { AccountArea } from "@/components/account-area";
+import { Avatar } from "@/components/avatar";
+import { FileButton } from "@/components/file-button";
 import { PersonalFields } from "@/components/personal-fields";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -15,6 +17,7 @@ import { InputField } from "@/components/ui/field";
 import { Loading, Message } from "@/components/ui/message";
 import { signOut } from "@/lib/account";
 import { api, errorMessage } from "@/lib/api";
+import { toAvatar } from "@/lib/avatar";
 import { useLanguages } from "@/lib/options";
 import { getSupabase } from "@/lib/supabase";
 
@@ -25,12 +28,46 @@ export default function ProfilePage() {
     <AccountArea title="Profile">
       {(account) => (
         <>
+          <Picture />
           <Details account={account} />
           <ChangePassword email={account.email} />
           <DeleteAccount />
         </>
       )}
     </AccountArea>
+  );
+}
+
+function Picture() {
+  const queryClient = useQueryClient();
+  const profile = useQuery({ queryKey: profileKey, queryFn: api.profile });
+  const onSuccess = (saved: Profile) => queryClient.setQueryData(profileKey, saved);
+  const upload = useMutation({
+    mutationFn: async (file: File) => api.setAvatar(await toAvatar(file)),
+    onSuccess,
+  });
+  const remove = useMutation({ mutationFn: api.removeAvatar, onSuccess });
+  const error = upload.error ?? remove.error;
+  const url = profile.data?.avatarUrl;
+  const isPending = upload.isPending || remove.isPending;
+  return (
+    <Card title="Profile picture">
+      <div className="flex flex-wrap items-center gap-4">
+        <Avatar url={url} name={profile.data?.fullName ?? ""} />
+        <FileButton
+          label={url ? "Change picture" : "Upload picture"}
+          accept="image/*"
+          disabled={isPending}
+          onFile={(file) => upload.mutate(file)}
+        />
+        {url && (
+          <Button variant="ghost" disabled={isPending} onClick={() => remove.mutate()}>
+            Remove
+          </Button>
+        )}
+      </div>
+      {error && <Message tone="error">{errorMessage(error)}</Message>}
+    </Card>
   );
 }
 
@@ -50,20 +87,26 @@ function Details({ account }: { account: CurrentAccount }) {
   );
 }
 
+/** The picture is saved separately and is not a form field. */
+const formValues = ({ avatarUrl: _avatarUrl, ...profile }: Profile) => ({
+  ...profile,
+  countryCode: profile.countryCode ?? "",
+});
+
 const blankAsNull = { setValueAs: (value: string | null) => value?.trim() || null };
 
 function DetailsForm({ profile, languages }: { profile: Profile; languages: Language[] }) {
   const queryClient = useQueryClient();
   const { register, handleSubmit, formState, reset } = useForm({
     resolver: zodResolver(profileSchema),
-    defaultValues: { ...profile, countryCode: profile.countryCode ?? "" },
+    defaultValues: formValues(profile),
   });
   const { errors, isDirty } = formState;
   const save = useMutation({
     mutationFn: api.updateProfile,
     onSuccess: (saved) => {
       queryClient.setQueryData(profileKey, saved);
-      reset({ ...saved, countryCode: saved.countryCode ?? "" });
+      reset(formValues(saved));
     },
   });
   return (

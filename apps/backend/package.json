@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "test:db": "vitest run --mode database"
+    "test:db": "vitest run --mode database",
+    "setup:storage": "tsx --env-file-if-exists=../../.env scripts/setup-storage.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",

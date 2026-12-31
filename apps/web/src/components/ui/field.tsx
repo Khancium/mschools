@@ -61,3 +61,66 @@ export function SelectField({
     </div>
   );
 }
+
+export function TextAreaField({
+  label,
+  error,
+  className,
+  ...props
+}: FieldProps & ComponentProps<"textarea">) {
+  const field = useField({ label, error });
+  return (
+    <div className="grid gap-1.5">
+      <label htmlFor={field.id} className="text-sm font-medium">
+        {label}
+      </label>
+      <textarea
+        rows={5}
+        {...props}
+        {...field.control}
+        className={cn(controlClass, "h-auto py-2", className)}
+      />
+      {field.message}
+    </div>
+  );
+}
+
+interface CheckboxGroupProps<T extends string | number> extends FieldProps {
+  options: { value: T; label: string }[];
+  value: readonly T[];
+  onChange: (value: T[]) => void;
+}
+
+export function CheckboxGroup<T extends string | number>({
+  label,
+  error,
+  options,
+  value,
+  onChange,
+}: CheckboxGroupProps<T>) {
+  const field = useField({ label, error });
+  return (
+    <fieldset className="grid gap-1.5" aria-describedby={field.control["aria-describedby"]}>
+      <legend className="mb-1.5 text-sm font-medium">{label}</legend>
+      <div className="flex flex-wrap gap-x-5 gap-y-2">
+        {options.map((option) => (
+          <label key={option.value} className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={value.includes(option.value)}
+              onChange={(event) =>
+                onChange(
+                  event.target.checked
+                    ? [...value, option.value]
+                    : value.filter((item) => item !== option.value),
+                )
+              }
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+      {field.message}
+    </fieldset>
+  );
+}
