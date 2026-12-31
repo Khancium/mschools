@@ -8,7 +8,7 @@ import { type FormEvent, useState } from "react";
 import { Avatar } from "@/components/avatar";
 import { Pager } from "@/components/pager";
 import { Button } from "@/components/ui/button";
-import { InputField, SelectField } from "@/components/ui/field";
+import { FilterField, InputField } from "@/components/ui/field";
 import { Loading, Message } from "@/components/ui/message";
 import { api, errorMessage } from "@/lib/api";
 import { useLanguages, useServiceCategories, useSpecializations } from "@/lib/options";
@@ -43,17 +43,17 @@ export function TutorSearch() {
     <>
       <form onSubmit={applyFilters} className="grid items-end gap-4 sm:grid-cols-2 md:grid-cols-3">
         <InputField label="Name or keyword" name="search" type="search" maxLength={100} />
-        <Filter
+        <FilterField
           label="Language"
           name="language"
           options={languages.data?.map(({ code, name }) => ({ value: code, label: name }))}
         />
-        <Filter
+        <FilterField
           label="Specialization"
           name="specializationId"
           options={byId(specializations.data)}
         />
-        <Filter label="Type of lesson" name="categoryId" options={byId(categories.data)} />
+        <FilterField label="Type of lesson" name="categoryId" options={byId(categories.data)} />
         <Button type="submit" className="justify-self-start">
           Search
         </Button>
@@ -74,27 +74,6 @@ export function TutorSearch() {
         </>
       )}
     </>
-  );
-}
-
-function Filter({
-  label,
-  name,
-  options = [],
-}: {
-  label: string;
-  name: string;
-  options: { value: string; label: string }[] | undefined;
-}) {
-  return (
-    <SelectField label={label} name={name}>
-      <option value="">Any</option>
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </SelectField>
   );
 }
 

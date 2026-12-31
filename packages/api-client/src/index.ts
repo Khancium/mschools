@@ -3,6 +3,15 @@ import type {
   Booking,
   BookingSummary,
   TutorAvailability,
+  CourseCard,
+  CourseCategory,
+  CourseLesson,
+  CourseStudent,
+  CourseSummary,
+  Enrollment,
+  EnrollmentDetail,
+  ManagedCourse,
+  PublicCourse,
   PriceQuote,
   PublicTutor,
   ServiceCategory,
@@ -31,6 +40,13 @@ import type {
 import type {
   ApplicationListQuery,
   AdminBookingListQuery,
+  AdminCourseListQuery,
+  CourseInput,
+  CourseLessonInput,
+  CourseListQuery,
+  CourseStatusInput,
+  ResourceFileQuery,
+  ResourceLinkInput,
   AvailabilityExceptionInput,
   AvailabilityInput,
   BookingListQuery,
@@ -43,6 +59,7 @@ import type {
   TutorProfileInput,
   TutorStatusInput,
   AuditListQuery,
+  PaginationQuery,
   DocumentUploadQuery,
   SaveApplicationInput,
   RegisterAccountInput,
@@ -161,6 +178,18 @@ export function createApiClient(options: ApiClientOptions) {
 
   const booking = (id: string) => `/bookings/${encodeURIComponent(id)}`;
 
+  const enrollment = (id: string) => `/enrollments/${encodeURIComponent(id)}`;
+
+  /** Calls that change a course and return all of it. */
+  const courseChange = (
+    path: string,
+    id: string,
+    method: NonNullable<RequestOptions["method"]>,
+    suffix = "",
+    init: RequestOptions = {},
+  ) => data<ManagedCourse>(`/${path}/${encodeURIComponent(id)}${suffix}`, { method, ...init });
+  const uploadTimeout = { timeoutMs: UPLOAD_TIMEOUT_MS };
+
   return {
     request,
     health: () => data<HealthStatus>("/health"),
@@ -217,6 +246,74 @@ export function createApiClient(options: ApiClientOptions) {
     archiveService: (id: string) =>
       data<TutorService[]>(`/services/${encodeURIComponent(id)}`, { method: "DELETE" }),
 
+    /** Public course catalog. */
+    courseCategories: () => data<CourseCategory[]>("/course-categories"),
+    courses: (query: Partial<CourseListQuery> = {}) =>
+      request<ApiPage<CourseCard>>(`/courses${toQuery(query)}`),
+    course: (slug: string) => data<PublicCourse>(`/courses/${encodeURIComponent(slug)}`),
+
+    /** Managed by the tutor of the course, or by an administrator. */
+    managedCourses: {
+      list: (tutorId: string) => data<CourseSummary[]>(`${tutorProfile(tutorId)}/courses`),
+      create: (tutorId: string, body: CourseInput) =>
+        data<ManagedCourse>(`${tutorProfile(tutorId)}/courses`, { method: "POST", body }),
+      get: (id: string) => courseChange("managed-courses", id, "GET"),
+      save: (id: string, body: CourseInput) =>
+        courseChange("managed-courses", id, "PUT", "", { body }),
+      setStatus: (id: string, status: CourseStatusInput["status"]) =>
+        courseChange("managed-courses", id, "PUT", "/status", { body: { status } }),
+      setCover: (id: string, file: Blob) =>
+        courseChange("managed-courses", id, "PUT", "/cover", { file, ...uploadTimeout }),
+      removeCover: (id: string) => courseChange("managed-courses", id, "DELETE", "/cover"),
+      addModule: (id: string, title: string) =>
+        courseChange("managed-courses", id, "POST", "/modules", { body: { title } }),
+      renameModule: (moduleId: string, title: string) =>
+        courseChange("course-modules", moduleId, "PUT", "", { body: { title } }),
+      moveModule: (moduleId: string, position: number) =>
+        courseChange("course-modules", moduleId, "PUT", "/position", { body: { position } }),
+      removeModule: (moduleId: string) => courseChange("course-modules", moduleId, "DELETE"),
+      addLesson: (moduleId: string, body: CourseLessonInput) =>
+        courseChange("course-modules", moduleId, "POST", "/lessons", { body }),
+      saveLesson: (lessonId: string, body: CourseLessonInput) =>
+        courseChange("course-lessons", lessonId, "PUT", "", { body }),
+      moveLesson: (lessonId: string, position: number) =>
+        courseChange("course-lessons", lessonId, "PUT", "/position", { body: { position } }),
+      removeLesson: (lessonId: string) => courseChange("course-lessons", lessonId, "DELETE"),
+      addLink: (lessonId: string, body: ResourceLinkInput) =>
+        courseChange("course-lessons", lessonId, "POST", "/links", { body }),
+      addFile: (lessonId: string, query: ResourceFileQuery, file: Blob) =>
+        courseChange("course-lessons", lessonId, "POST", `/files${toQuery(query)}`, {
+          file,
+          ...uploadTimeout,
+        }),
+      removeResource: (resourceId: string) =>
+        courseChange("course-resources", resourceId, "DELETE"),
+      students: (id: string, query: Partial<PaginationQuery> = {}) =>
+        request<ApiPage<CourseStudent>>(
+          `/managed-courses/${encodeURIComponent(id)}/enrollments${toQuery(query)}`,
+        ),
+      setAccess: (enrollmentId: string, hasAccess: boolean) =>
+        request<void>(`${enrollment(enrollmentId)}/access`, {
+          method: "PUT",
+          body: { hasAccess },
+        }),
+    },
+
+    /** The signed-in student's courses. */
+    enroll: (courseId: string) =>
+      data<EnrollmentDetail>("/enrollments", { method: "POST", body: { courseId } }),
+    enrollments: () => data<Enrollment[]>("/enrollments"),
+    enrollment: (id: string) => data<EnrollmentDetail>(enrollment(id)),
+    leaveCourse: (id: string) => request<void>(enrollment(id), { method: "DELETE" }),
+    setLessonCompleted: (id: string, lessonId: string, isCompleted: boolean) =>
+      data<EnrollmentDetail>(`${enrollment(id)}/lessons/${encodeURIComponent(lessonId)}`, {
+        method: "PUT",
+        body: { isCompleted },
+      }),
+    courseLesson: (id: string) => data<CourseLesson>(`/course-lessons/${encodeURIComponent(id)}`),
+    resourceLink: (id: string) =>
+      data<FileLink>(`/course-resources/${encodeURIComponent(id)}/link`, { method: "POST" }),
+
     register: (body: RegisterAccountInput) =>
       data<CurrentAccount>("/auth/register", { method: "POST", body }),
     me: () => data<CurrentAccount>("/auth/me"),
@@ -265,6 +362,13 @@ export function createApiClient(options: ApiClientOptions) {
       overview: () => data<AdminOverview>("/admin/overview"),
       bookings: (query: Partial<AdminBookingListQuery> = {}) =>
         request<ApiPage<BookingSummary>>(`/admin/bookings${toQuery(query)}`),
+      courses: (query: Partial<AdminCourseListQuery> = {}) =>
+        request<ApiPage<CourseSummary>>(`/admin/courses${toQuery(query)}`),
+      moderateCourse: (id: string, reason: string | null) =>
+        data<ManagedCourse>(`/admin/courses/${encodeURIComponent(id)}/moderation`, {
+          method: "PUT",
+          body: { reason },
+        }),
       applications: (query: Partial<ApplicationListQuery> = {}) =>
         request<ApiPage<ApplicationSummary>>(`/admin/applications${toQuery(query)}`),
       application: (id: string) =>

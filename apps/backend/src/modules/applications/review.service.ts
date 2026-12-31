@@ -15,6 +15,7 @@ import type { FastifyRequest } from "fastify";
 import { currentAccount } from "../../middleware/authenticate.js";
 import { recordAudit } from "../../services/audit.js";
 import type { FileStorage } from "../../services/file-storage.js";
+import { slugify } from "../../utils/slug.js";
 import { AppError, forbidden, notFound } from "../../utils/errors.js";
 import { replaceTeaching } from "../tutors/teaching.js";
 import { lockAccount } from "../users/users.repository.js";
@@ -113,7 +114,7 @@ export const approveApplication = (db: Database, request: FastifyRequest, id: st
     await tx.insert(tutorProfiles).values({
       userId: tutorId,
       applicationId: id,
-      slug: `${slugify(fullName)}-${row.applicationNumber}`,
+      slug: `${slugify(fullName, "tutor")}-${row.applicationNumber}`,
       biography,
       methodology: teaching.methodology,
       experienceYears: teaching.experienceYears,
@@ -126,15 +127,6 @@ export const approveApplication = (db: Database, request: FastifyRequest, id: st
     await recordEvent(tx, row, "APPROVED", currentAccount(request).id);
     await audit(tx, request, "application.approve", id);
   });
-
-/** Names in other scripts have no ASCII letters, so the number keeps the slug unique. */
-const slugify = (name: string) =>
-  name
-    .normalize("NFKD")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60) || "tutor";
 
 /** A short-lived link for the applicant or a reviewer. Reviewer access is audited. */
 export async function createDocumentLink(

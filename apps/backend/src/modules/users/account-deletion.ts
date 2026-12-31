@@ -2,6 +2,8 @@ import {
   availabilityExceptions,
   bookings,
   calendarConnections,
+  courseEnrollments,
+  courses,
   type Database,
   notifications,
   type Transaction,
@@ -73,6 +75,17 @@ export async function deleteOwnAccount(
     const documentPaths = await eraseApplications(tx, userId);
     await eraseTutorProfile(tx, userId);
     await tx.update(bookings).set({ studentNote: null }).where(eq(bookings.studentId, userId));
+    await tx
+      .update(courseEnrollments)
+      .set({ status: "WITHDRAWN" })
+      .where(
+        and(
+          eq(courseEnrollments.studentId, userId),
+          inArray(courseEnrollments.status, ["ACTIVE", "COMPLETED"]),
+        ),
+      );
+    // Students of the courses keep their access.
+    await tx.update(courses).set({ status: "ARCHIVED" }).where(eq(courses.creatorId, userId));
     await tx.delete(notifications).where(eq(notifications.userId, userId));
     await tx.delete(calendarConnections).where(eq(calendarConnections.userId, userId));
     await tx.delete(userRoles).where(eq(userRoles.userId, userId));

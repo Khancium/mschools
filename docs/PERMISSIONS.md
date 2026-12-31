@@ -47,7 +47,9 @@
 - An `ADMIN` cannot manage an account that holds `ADMIN` or `SUPER_ADMIN`.
 - An `ADMIN` can change only settings marked `admin_editable`.
 - Tutors can hide and show their own profile. Only an admin can suspend a tutor profile or end the suspension, and never their own.
-- A tutor cannot book their own service.
+- A tutor cannot book their own service or enrol in their own course.
+- Only an admin can hide a course or show it again, and never their own.
+- Tutors see the names and progress of their students, but no contact details.
 - Nobody can hold two lessons at the same time, whether learning or teaching.
 - A student can have one free trial with each tutor.
 - Tutors can report only an absent student. Admins can report either party.

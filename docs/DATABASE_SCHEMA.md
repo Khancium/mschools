@@ -437,7 +437,9 @@ Approval is one transaction: update the application, create the tutor profile, g
 
 All other statuses are final. The 24 hours come from `booking.cancellation_notice_minutes`. There are no cancellation charges until payments exist.
 
-**Courses**: `DRAFT` → `PUBLISHED` → `ARCHIVED`, and `ARCHIVED` → `PUBLISHED`. Admin moderation is separate from the status.
+**Courses**: `DRAFT` → `PUBLISHED` → `ARCHIVED`, `DRAFT` → `ARCHIVED`, and `ARCHIVED` → `PUBLISHED`. Admin moderation is separate from the status.
+
+**Enrolments**: `ACTIVE` ↔ `COMPLETED`, following the lessons that the student marks. The student can leave (`WITHDRAWN`) and return. The tutor or an administrator can remove access (`REVOKED`) and give it back.
 
 ## 6. Preventing double booking
 
@@ -469,7 +471,7 @@ The exclusion constraints need the `btree_gist` extension.
 
 ## 8. Data lifecycle
 
-- **Accounts** are never hard-deleted. Deletion sets `DEACTIVATED`, removes the Auth identity, and clears email, contact details, picture and biography. It is refused while a lesson is upcoming or an admin role is held. The name becomes a placeholder. Bookings and audit entries keep pointing to the anonymised row.
+- **Accounts** are never hard-deleted. Deletion sets `DEACTIVATED`, removes the Auth identity, and clears email, contact details, picture and biography. It is refused while a lesson is upcoming or an admin role is held. The name becomes a placeholder. Bookings and audit entries keep pointing to the anonymised row. Courses of the account are archived, so enrolled students keep their access, and its own enrolments end.
 - **Application personal data and documents** are erased with the account. Documents of rejected applicants are otherwise kept indefinitely, with no automatic deletion.
 - **Services, modules and lessons** are archived so bookings and progress stay valid.
 - **Bookings, events and audit logs** are kept permanently.
@@ -522,6 +524,7 @@ A new table needs its own grant and policy for `mschools_api` in the same migrat
 | Launch currency                              | USD                                                                  |
 | Free lessons                                 | Only trials of up to 30 minutes                                      |
 | Trials per student                           | One with each tutor. Cancelled trials do not count                   |
+| Courses                                      | Free for every signed-in user until payments exist                   |
 | Place of the lesson                          | Not shown yet. Only the parameters for a future video service exist  |
 | Lesson start times                           | Full and half hours of the tutor's clock                             |
 | Minimum age of tutors                        | 18                                                                   |

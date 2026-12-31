@@ -11,6 +11,7 @@ import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { requirePermission } from "../../middleware/authorize.js";
 import type { FileStorage } from "../../services/file-storage.js";
+import { linkPictures } from "../../services/picture-links.js";
 import { notFound } from "../../utils/errors.js";
 import { getTutorProfile, saveTutorProfile, setTutorStatus } from "./tutor-profile.service.js";
 import { findPublicTutor, listTutors } from "./tutors.repository.js";
@@ -87,17 +88,10 @@ interface Options {
 }
 
 export const tutorRoutes: FastifyPluginAsyncZod<Options> = async (app, { db, storage }) => {
-  /** Tutors stay visible, without pictures, when file storage is unavailable. */
-  const linkPictures = async <T extends { avatarPath: string | null }>(items: T[]) => {
-    const paths = items.flatMap(({ avatarPath }) => (avatarPath ? [avatarPath] : []));
-    const links = await storage.signedUrls("avatars", paths, 3600).catch((error: unknown) => {
-      app.log.error(error, "Profile pictures could not be linked");
-      return new Map<string, string>();
-    });
-    return items.map(({ avatarPath, ...item }) => ({
-      ...item,
-      avatarUrl: (avatarPath && links.get(avatarPath)) || null,
-    }));
+  const withPictures = async <T extends { avatarPath: string | null }>(items: T[]) => {
+    const paths = items.map(({ avatarPath }) => avatarPath);
+    const link = await linkPictures(storage, app.log, "avatars", paths);
+    return items.map(({ avatarPath, ...item }) => ({ ...item, avatarUrl: link(avatarPath) }));
   };
 
   app.get(
@@ -118,7 +112,7 @@ export const tutorRoutes: FastifyPluginAsyncZod<Options> = async (app, { db, sto
     async ({ query }) => {
       const { tutors, total } = await listTutors(db, query);
       return {
-        data: await linkPictures(tutors),
+        data: await withPictures(tutors),
         meta: { page: query.page, pageSize: query.pageSize, total },
       };
     },
@@ -137,7 +131,7 @@ export const tutorRoutes: FastifyPluginAsyncZod<Options> = async (app, { db, sto
     async ({ params }) => {
       const tutor = await findPublicTutor(db, params.slug);
       if (!tutor) throw notFound("Tutor not found");
-      const [data] = await linkPictures([tutor]);
+      const [data] = await withPictures([tutor]);
       return { data: data! };
     },
   );

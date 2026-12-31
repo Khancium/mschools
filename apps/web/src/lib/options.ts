@@ -33,3 +33,10 @@ export const useServiceCategories = () =>
     queryFn: api.serviceCategories,
     staleTime: Infinity,
   });
+
+export const useCourseCategories = () =>
+  useQuery({
+    queryKey: ["course-categories"],
+    queryFn: api.courseCategories,
+    staleTime: Infinity,
+  });

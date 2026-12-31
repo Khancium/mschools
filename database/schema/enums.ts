@@ -4,7 +4,10 @@ import {
   BOOKING_CANCELLATION_REASONS,
   BOOKING_PARTIES,
   BOOKING_STATUSES,
+  COURSE_LEVELS,
   COURSE_STATUSES,
+  ENROLLMENT_STATUSES,
+  RESOURCE_TYPES,
   DOCUMENT_TYPES,
   QUALIFICATION_TYPES,
   ROLES,
@@ -36,26 +39,9 @@ export const bookingCancellationReason = pgEnum(
   BOOKING_CANCELLATION_REASONS,
 );
 export const bookingParty = pgEnum("booking_party", BOOKING_PARTIES);
-export const courseLevel = pgEnum("course_level", [
-  "BEGINNER",
-  "INTERMEDIATE",
-  "ADVANCED",
-  "ALL_LEVELS",
-]);
+export const courseLevel = pgEnum("course_level", COURSE_LEVELS);
 export const courseStatus = pgEnum("course_status", COURSE_STATUSES);
-export const enrollmentStatus = pgEnum("enrollment_status", [
-  "ACTIVE",
-  "COMPLETED",
-  "WITHDRAWN",
-  "REVOKED",
-]);
-export const resourceType = pgEnum("resource_type", [
-  "IMAGE",
-  "VIDEO_LINK",
-  "DOCUMENT",
-  "WORKSHEET",
-  "AUDIO",
-  "LINK",
-]);
+export const enrollmentStatus = pgEnum("enrollment_status", ENROLLMENT_STATUSES);
+export const resourceType = pgEnum("resource_type", RESOURCE_TYPES);
 export const notificationChannel = pgEnum("notification_channel", ["EMAIL"]);
 export const deliveryStatus = pgEnum("delivery_status", ["PENDING", "SENT", "FAILED", "SKIPPED"]);

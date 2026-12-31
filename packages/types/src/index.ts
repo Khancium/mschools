@@ -4,6 +4,10 @@ import type {
   BookingParty,
   BookingStatus,
   AccountStatus,
+  CourseLevel,
+  CourseStatus,
+  EnrollmentStatus,
+  ResourceType,
   DocumentType,
   LanguageLevel,
   QualificationType,
@@ -14,6 +18,8 @@ import type {
 import type {
   ApplicationContent,
   AvailabilityInput,
+  CourseInput,
+  CourseLessonInput,
   TutorProfileInput,
 } from "@mschools/validation";
 
@@ -342,4 +348,119 @@ export interface Booking extends BookingSummary {
   /** What the signed-in user can do now, decided by the backend. */
   actions: { cancel: boolean; complete: boolean; reportNoShow: boolean };
   events: BookingEvent[];
+}
+
+export interface CourseCategory {
+  id: string;
+  name: string;
+}
+
+export interface CourseCard {
+  slug: string;
+  title: string;
+  coverUrl: string | null;
+  level: CourseLevel;
+  category: string;
+  language: string;
+  tutorName: string;
+  tutorSlug: string;
+  lessonCount: number;
+}
+
+/** The outline is public. The content of a lesson needs access to it. */
+export interface PublicCourse extends CourseCard {
+  id: string;
+  description: string;
+  objectives: string[];
+  modules: {
+    id: string;
+    title: string;
+    lessons: { id: string; title: string; isPreview: boolean }[];
+  }[];
+}
+
+/** For tutors and administrators. */
+export interface CourseSummary {
+  id: string;
+  title: string;
+  status: CourseStatus;
+  /** Hidden by an administrator. */
+  isHidden: boolean;
+  tutorName: string;
+  lessonCount: number;
+  studentCount: number;
+}
+
+export interface CourseResource {
+  id: string;
+  type: ResourceType;
+  title: string;
+  /** Null for a file, which needs a temporary link. */
+  externalUrl: string | null;
+  sizeBytes: number | null;
+}
+
+export interface ManagedLesson extends CourseLessonInput {
+  id: string;
+  resources: CourseResource[];
+}
+
+export interface ManagedModule {
+  id: string;
+  title: string;
+  lessons: ManagedLesson[];
+}
+
+/** Everything that the tutor of a course can edit. */
+export interface ManagedCourse extends CourseInput {
+  id: string;
+  tutorId: string;
+  slug: string;
+  status: CourseStatus;
+  coverUrl: string | null;
+  /** Set while an administrator hides the course. */
+  moderationReason: string | null;
+  modules: ManagedModule[];
+}
+
+export interface CourseStudent {
+  enrollmentId: string;
+  studentName: string;
+  status: EnrollmentStatus;
+  enrolledAt: string;
+  completedAt: string | null;
+  completedLessons: number;
+}
+
+export interface Enrollment {
+  id: string;
+  courseSlug: string;
+  courseTitle: string;
+  coverUrl: string | null;
+  tutorName: string;
+  status: EnrollmentStatus;
+  /** False while an administrator hides the course. */
+  isAvailable: boolean;
+  enrolledAt: string;
+  completedAt: string | null;
+  lessonCount: number;
+  completedLessons: number;
+}
+
+export interface EnrollmentDetail extends Enrollment {
+  modules: {
+    id: string;
+    title: string;
+    lessons: { id: string; title: string; isCompleted: boolean }[];
+  }[];
+}
+
+export interface CourseLesson {
+  id: string;
+  title: string;
+  /** Markdown. */
+  content: string | null;
+  courseSlug: string;
+  courseTitle: string;
+  resources: CourseResource[];
 }

@@ -4,6 +4,10 @@ import type {
   BookingCancellationReason,
   BookingParty,
   BookingStatus,
+  CourseLevel,
+  CourseStatus,
+  EnrollmentStatus,
+  ResourceType,
   DocumentType,
   LanguageLevel,
   QualificationType,
@@ -103,4 +107,33 @@ export const cancellationReasonLabel: Record<BookingCancellationReason, string> 
 export const bookingPartyLabel: Record<BookingParty, string> = {
   STUDENT: "Student",
   TUTOR: "Tutor",
+};
+
+export const courseLevelLabel: Record<CourseLevel, string> = {
+  BEGINNER: "Beginner",
+  INTERMEDIATE: "Intermediate",
+  ADVANCED: "Advanced",
+  ALL_LEVELS: "All levels",
+};
+
+export const courseStatusLabel: Record<CourseStatus, string> = {
+  DRAFT: "Draft",
+  PUBLISHED: "Published",
+  ARCHIVED: "Archived",
+};
+
+export const enrollmentStatusLabel: Record<EnrollmentStatus, string> = {
+  ACTIVE: "Learning",
+  COMPLETED: "Completed",
+  WITHDRAWN: "Left",
+  REVOKED: "Access removed",
+};
+
+export const resourceTypeLabel: Record<ResourceType, string> = {
+  IMAGE: "Image",
+  VIDEO_LINK: "Video link",
+  DOCUMENT: "Document",
+  WORKSHEET: "Worksheet",
+  AUDIO: "Audio",
+  LINK: "Link",
 };
