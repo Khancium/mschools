@@ -524,6 +524,7 @@ A new table needs its own grant and policy for `mschools_api` in the same migrat
 | Launch currency                              | USD                                                                  |
 | Free lessons                                 | Only trials of up to 30 minutes                                      |
 | Trials per student                           | One with each tutor. Cancelled trials do not count                   |
+| Courses                                      | Free for every signed-in user until payments exist                   |
 | Place of the lesson                          | Not shown yet. Only the parameters for a future video service exist  |
 | Lesson start times                           | Full and half hours of the tutor's clock                             |
 | Minimum age of tutors                        | 18                                                                   |
