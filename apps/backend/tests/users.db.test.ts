@@ -141,12 +141,12 @@ describe("own profile", () => {
     },
   );
 
-  it("counts nothing for a new user", async () => {
+  it("counts only the welcome notification for a new user", async () => {
     const id = await createUser();
     expect((await call(id, "GET", "/users/me/overview")).body.data).toEqual({
       upcomingBookings: 0,
       activeEnrollments: 0,
-      unreadNotifications: 0,
+      unreadNotifications: 1,
     });
   });
 });

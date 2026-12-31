@@ -7,6 +7,7 @@ import { currentAccount } from "../../middleware/authenticate.js";
 import { recordAudit } from "../../services/audit.js";
 import { AppError, forbidden, notFound } from "../../utils/errors.js";
 import { type Account, findAccount } from "../auth/auth.repository.js";
+import { accountReactivated, accountSuspended, adminRoleChanged } from "../notifications/events.js";
 import { findUserDetail, lockAccount } from "./users.repository.js";
 
 const ACCOUNT_CHANGE_LOCK = 816;
@@ -78,6 +79,7 @@ export const suspendUser = (
         resourceId: targetId,
         metadata: { reason },
       });
+      await accountSuspended(tx, targetId);
     },
   );
 
@@ -98,6 +100,7 @@ export const reactivateUser = (db: Database, request: FastifyRequest, targetId: 
         resourceType: "user",
         resourceId: targetId,
       });
+      await accountReactivated(tx, targetId);
     },
   );
 
@@ -127,7 +130,10 @@ export const grantAdminRole = (
         .values({ userId: targetId, role, grantedBy: currentAccount(request).id })
         .onConflictDoNothing()
         .returning({ role: userRoles.role });
-      if (added.length > 0) await recordAudit(tx, request, roleAudit("role.grant", targetId, role));
+      if (added.length > 0) {
+        await recordAudit(tx, request, roleAudit("role.grant", targetId, role));
+        await adminRoleChanged(tx, targetId, role, true);
+      }
     },
   );
 
@@ -149,6 +155,7 @@ export const revokeAdminRole = (
         .returning({ role: userRoles.role });
       if (removed.length > 0) {
         await recordAudit(tx, request, roleAudit("role.revoke", targetId, role));
+        await adminRoleChanged(tx, targetId, role, false);
       }
     },
   );

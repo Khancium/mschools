@@ -76,13 +76,13 @@ async function book(input: BookingInput = {}, on: Client = client): Promise<stri
 }
 
 describe("migrations and seeds", () => {
-  it("creates all 37 tables with Row Level Security and a backend policy", async () => {
+  it("creates all 38 tables with Row Level Security and a backend policy", async () => {
     const { rows } = await client.query(
       `select c.relname, c.relrowsecurity as rls,
          exists (select 1 from pg_policy p where p.polrelid = c.oid) as policy
        from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'`,
     );
-    expect(rows).toHaveLength(37);
+    expect(rows).toHaveLength(38);
     expect(rows.filter((row) => !row.rls || !row.policy)).toEqual([]);
   });
 

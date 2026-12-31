@@ -33,6 +33,7 @@ import type { FileStorage } from "../../services/file-storage.js";
 import { AppError, forbidden, notFound } from "../../utils/errors.js";
 import { checkFile } from "../../utils/files.js";
 import { slugify } from "../../utils/slug.js";
+import { courseModerated, coursePublished, courseUpdated } from "../notifications/events.js";
 import { changeAsTutor } from "../tutors/tutor-profile.service.js";
 import { type CourseRow, toManagedCourse, type WithCover } from "./courses.repository.js";
 import { completeFinishedEnrollments } from "./progress.js";
@@ -182,6 +183,7 @@ export const setCourseStatus = (
       .update(courses)
       .set({ status, ...(isPublishing && { publishedAt: course.publishedAt ?? new Date() }) })
       .where(eq(courses.id, courseId));
+    if (isPublishing) await coursePublished(tx, course);
   });
 
 /** Administrators hide a course with a reason, and show it again without one. */
@@ -202,6 +204,8 @@ export const moderateCourse = (
         moderationReason: reason,
       })
       .where(eq(courses.id, courseId));
+    const isHidden = reason !== null;
+    if (isHidden !== (course.moderatedAt !== null)) await courseModerated(tx, course, isHidden);
   });
 
 /** Stores a file for a course, runs the change, and removes the file if that fails. */
@@ -362,6 +366,7 @@ export const addLesson = (
     await tx
       .insert(courseLessons)
       .values({ ...input, moduleId, courseId: course.id, position: count + 1 });
+    if (course.status === "PUBLISHED" && !course.moderatedAt) await courseUpdated(tx, course);
   });
 
 type LessonRow = typeof courseLessons.$inferSelect;

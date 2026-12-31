@@ -24,6 +24,7 @@ import { bookingRoutes } from "./modules/bookings/bookings.routes.js";
 import { courseEditingRoutes } from "./modules/courses/course-editing.routes.js";
 import { courseRoutes } from "./modules/courses/courses.routes.js";
 import { learningRoutes } from "./modules/courses/learning.routes.js";
+import { notificationRoutes } from "./modules/notifications/notifications.routes.js";
 import { serviceRoutes } from "./modules/services/services.routes.js";
 import { tutorRoutes } from "./modules/tutors/tutors.routes.js";
 import { adminUserRoutes } from "./modules/users/admin-users.routes.js";
@@ -90,6 +91,7 @@ export function buildApp({
       api.register(courseRoutes, { db, storage });
       api.register(courseEditingRoutes, { db, storage });
       api.register(learningRoutes, { db, storage });
+      api.register(notificationRoutes, { db });
       api.register(adminRoutes, { db });
       api.register(adminApplicationRoutes, { db, storage });
       api.register(adminUserRoutes, { db });

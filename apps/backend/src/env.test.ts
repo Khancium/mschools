@@ -22,3 +22,12 @@ it("names each invalid variable without printing its value", () => {
   expect(load).toThrow(/SUPABASE_URL/);
   expect(load).not.toThrow(/hunter2/);
 });
+
+it("needs a sender with the email key, and a secret with the webhook address", () => {
+  const url = "https://n8n.example.com/webhook/mschools";
+  expect(() => loadEnv({ ...valid, RESEND_API_KEY: "re_1234567890" })).toThrow(/EMAIL_FROM/);
+  expect(() => loadEnv({ ...valid, N8N_WEBHOOK_URL: url })).toThrow(/N8N_WEBHOOK_SECRET/);
+  expect(
+    loadEnv({ ...valid, N8N_WEBHOOK_URL: url, N8N_WEBHOOK_SECRET: "a-long-enough-secret" }),
+  ).toMatchObject({ N8N_WEBHOOK_URL: url });
+});

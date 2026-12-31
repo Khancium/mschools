@@ -377,19 +377,21 @@ For both tables, `(parent, position)` is a deferrable unique constraint so items
 
 **`notifications`**: the in-app record, shared by web and mobile.
 
-| Column          | Type         | Notes                                 |
-| --------------- | ------------ | ------------------------------------- |
-| `id`            | uuid         | PK                                    |
-| `user_id`       | uuid         | FK `users`                            |
-| `type`          | text         | Event key such as `booking.confirmed` |
-| `title`, `body` | text         |                                       |
-| `data`          | jsonb        | Resource references for deep links    |
-| `dedupe_key`    | text?        | Unique with `user_id`                 |
-| `read_at`       | timestamptz? |                                       |
+| Column          | Type         | Notes                                                 |
+| --------------- | ------------ | ----------------------------------------------------- |
+| `id`            | uuid         | PK                                                    |
+| `user_id`       | uuid         | FK `users`                                            |
+| `type`          | text         | Event key such as `booking.confirmed`                 |
+| `title`, `body` | text         |                                                       |
+| `data`          | jsonb        | `resource` (type and ID) for links, and `aboutUserId` |
+| `dedupe_key`    | text?        | Unique with `user_id`                                 |
+| `read_at`       | timestamptz? |                                                       |
 
 - Index on `(user_id, created_at desc)`, and on `(user_id)` where `read_at is null`.
 
 **`notification_deliveries`**: work queue for external channels, written in the same transaction as the notification. `id` PK, `notification_id` FK **cascade**, `channel` notification_channel, `status` delivery_status, `attempts` smallint default 0, `next_attempt_at` timestamptz?, `sent_at` timestamptz?, `provider_message_id` text?, `last_error` text?. Unique `(notification_id, channel)`. Index on `(next_attempt_at)` where status is `PENDING`.
+
+**`automation_events`**: work queue for n8n, written in the same transaction as the event, and only while n8n is configured. `id` PK, `type` text, `data` jsonb with record IDs and times but no personal data, `status` delivery_status, `attempts` smallint default 0, `next_attempt_at` timestamptz, `sent_at` timestamptz?, `last_error` text?. Index on `(next_attempt_at)` where status is `PENDING`. Sent events are deleted after 30 days.
 
 ### 4.10 Audit
 
@@ -475,7 +477,7 @@ The exclusion constraints need the `btree_gist` extension.
 - **Application personal data and documents** are erased with the account. Documents of rejected applicants are otherwise kept indefinitely, with no automatic deletion.
 - **Services, modules and lessons** are archived so bookings and progress stay valid.
 - **Bookings, events and audit logs** are kept permanently.
-- **Notifications** can be purged after a retention period without affecting other data.
+- **Notifications** are deleted with the account, including those of other people that mention its name. Emails that were sent cannot be erased, so they never contain reasons or notes. Notifications can be purged after a retention period without affecting other data.
 
 ## 9. Future payments and video
 
@@ -502,13 +504,14 @@ The backend holds the parameters of a future video service in `apps/backend/src/
 6. Make breaking changes in steps: add the new structure, backfill, switch the code, then remove the old structure in a later release.
 7. Test migrations by applying all of them to an empty database that runs the same PostgreSQL major version as Supabase.
 
-**Initial migrations**
+**Migrations**
 
 | File                          | Content                                                                                                             |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `0000_extensions`             | `btree_gist` in the `extensions` schema                                                                             |
 | `0001_initial_schema`         | Generated: enums, tables, keys, checks, indexes, Row Level Security                                                 |
 | `0002_constraints_and_access` | Custom: exclusion constraints, deferrable positions, reservation triggers, `mschools_api` role, grants and policies |
+| `0003_automation_events`      | Generated, with a custom grant and policy: the queue for n8n                                                        |
 
 A new table needs its own grant and policy for `mschools_api` in the same migration. A test fails if a table has no policy.
 
@@ -532,4 +535,6 @@ A new table needs its own grant and policy for `mschools_api` in the same migrat
 | Documents of rejected applicants             | Kept indefinitely, unless the account is deleted                     |
 | Account deletion                             | Erases application data and documents                                |
 | Student booking two lessons at the same time | Rejected by the API                                                  |
+| Lesson reminder                              | About 24 hours before, for lessons booked at least 25 hours ahead    |
+| Emails that can be switched off              | Lessons, courses and announcements                                   |
 | Cancellation                                 | At least 24 hours before the lesson. No charges until payments exist |

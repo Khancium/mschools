@@ -2,6 +2,9 @@ import { createDatabase } from "@mschools/database";
 import { buildApp } from "./app.js";
 import { loadEnv } from "./env.js";
 import { createTokenVerifier } from "./modules/auth/token-verifier.js";
+import { startWorker } from "./modules/notifications/worker.js";
+import { createWebhookSender, setAutomationEnabled } from "./services/automation.js";
+import { createResendMailer } from "./services/mailer.js";
 import { createSupabaseStorage } from "./services/file-storage.js";
 import { createIdentityDeleter } from "./services/supabase-admin.js";
 
@@ -15,7 +18,23 @@ const app = buildApp({
   webOrigin: env.APP_URL,
   logger: { level: env.LOG_LEVEL },
 });
-app.addHook("onClose", close);
+const { RESEND_API_KEY, EMAIL_FROM, N8N_WEBHOOK_URL, N8N_WEBHOOK_SECRET } = env;
+const sendAutomationEvent =
+  N8N_WEBHOOK_URL && N8N_WEBHOOK_SECRET
+    ? createWebhookSender(N8N_WEBHOOK_URL, N8N_WEBHOOK_SECRET)
+    : null;
+setAutomationEnabled(sendAutomationEvent !== null);
+const stopWorker = startWorker({
+  db,
+  log: app.log,
+  webOrigin: env.APP_URL,
+  sendEmail: RESEND_API_KEY && EMAIL_FROM ? createResendMailer(RESEND_API_KEY, EMAIL_FROM) : null,
+  sendAutomationEvent,
+});
+app.addHook("onClose", async () => {
+  await stopWorker();
+  await close();
+});
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => void app.close());

@@ -20,6 +20,7 @@ import type { FileStorage } from "../../services/file-storage.js";
 import { AppError, forbidden, notFound } from "../../utils/errors.js";
 import { checkFile } from "../../utils/files.js";
 import type { Account } from "../auth/auth.repository.js";
+import { applicationInfoAnswered, applicationSubmitted } from "../notifications/events.js";
 import { findUnsupported } from "../tutors/teaching.js";
 import { lockAccount } from "../users/users.repository.js";
 import {
@@ -139,6 +140,7 @@ export async function submitApplication(
       .where(eq(tutorApplications.id, id))
       .returning();
     await recordEvent(tx, row, "PENDING", account.id);
+    await applicationSubmitted(tx, row);
     return toApplication(tx, saved!);
   });
 }
@@ -175,6 +177,7 @@ export async function answerInfoRequest(
       .update(tutorApplicationInfoRequests)
       .set({ response, respondedAt: new Date() })
       .where(eq(tutorApplicationInfoRequests.id, open.id));
+    await applicationInfoAnswered(tx, row, open.requestedBy);
     return toApplication(tx, row);
   });
 }

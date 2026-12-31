@@ -54,6 +54,7 @@
 - A student can have one free trial with each tutor.
 - Tutors can report only an absent student. Admins can report either party.
 - Students and tutors can cancel only at least 24 hours before a lesson. Admins can cancel at any time.
+- Notifications are visible to their recipient only. Admins and superadmins can send announcements.
 - AI features never hold a role and cannot decide applications or grant access.
 
 ## Backend checks, in order
@@ -77,3 +78,4 @@ In code, a protected route uses `onRequest: [app.authenticate, requirePermission
 - Admin changes to bookings, services, profiles or courses
 - Admin access to application documents. These entries are sensitive, so only a superadmin sees them
 - Account deletion
+- Announcements

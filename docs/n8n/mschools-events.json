@@ -1,0 +1,102 @@
+{
+  "name": "mschools events",
+  "nodes": [
+    {
+      "id": "11111111-0000-4000-8000-000000000001",
+      "name": "mschools event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "11111111-0000-4000-8000-00000000000a",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mschools",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": { "id": "mschoolsWebhook1", "name": "mschools webhook secret" }
+      }
+    },
+    {
+      "id": "11111111-0000-4000-8000-000000000002",
+      "name": "Which event",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [240, 0],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "typeValidation": "strict", "version": 2 },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.type }}",
+                    "rightValue": "application.submitted",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Application submitted"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "typeValidation": "strict", "version": 2 },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.type }}",
+                    "rightValue": "booking.",
+                    "operator": { "type": "string", "operation": "startsWith" }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Lesson event"
+            }
+          ]
+        },
+        "options": { "fallbackOutput": "extra" }
+      }
+    },
+    {
+      "id": "11111111-0000-4000-8000-000000000003",
+      "name": "Replace: tell the reviewers",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [500, -160],
+      "parameters": {}
+    },
+    {
+      "id": "11111111-0000-4000-8000-000000000004",
+      "name": "Replace: add to a lesson report",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [500, 0],
+      "parameters": {}
+    },
+    {
+      "id": "11111111-0000-4000-8000-000000000005",
+      "name": "Other events",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [500, 160],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "mschools event": { "main": [[{ "node": "Which event", "type": "main", "index": 0 }]] },
+    "Which event": {
+      "main": [
+        [{ "node": "Replace: tell the reviewers", "type": "main", "index": 0 }],
+        [{ "node": "Replace: add to a lesson report", "type": "main", "index": 0 }],
+        [{ "node": "Other events", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

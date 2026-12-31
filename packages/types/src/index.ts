@@ -10,6 +10,7 @@ import type {
   ResourceType,
   DocumentType,
   LanguageLevel,
+  NotificationResourceType,
   QualificationType,
   Role,
   TutorApplicationStatus,
@@ -463,4 +464,16 @@ export interface CourseLesson {
   courseSlug: string;
   courseTitle: string;
   resources: CourseResource[];
+}
+
+export interface Notification {
+  id: string;
+  /** An event such as "booking.confirmed". */
+  type: string;
+  title: string;
+  body: string;
+  /** What the notification is about, for a link. */
+  resource: { type: NotificationResourceType; id: string } | null;
+  readAt: string | null;
+  createdAt: string;
 }

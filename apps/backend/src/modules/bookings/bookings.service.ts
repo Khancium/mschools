@@ -14,6 +14,7 @@ import { currentAccount } from "../../middleware/authenticate.js";
 import { recordAudit } from "../../services/audit.js";
 import { calculatePrice, getMarkupBps } from "../../services/pricing.js";
 import { AppError, forbidden, notFound } from "../../utils/errors.js";
+import { bookingCancelled, bookingClosed, bookingConfirmed } from "../notifications/events.js";
 import { findSlots } from "../availability/availability.service.js";
 import { lockAccount } from "../users/users.repository.js";
 import {
@@ -99,6 +100,7 @@ export async function createBooking(
     await tx
       .insert(bookingEvents)
       .values({ bookingId: booking!.id, toStatus: "CONFIRMED", actorId: studentId });
+    await bookingConfirmed(tx, booking!.id);
     return booking!.id;
   });
 }
@@ -180,6 +182,9 @@ async function changeBooking(
       toStatus: change.status,
       actorId: actor.id,
     });
+    if (change.status === "COMPLETED") await bookingClosed(tx, id, "booking.completed");
+    else if (change.status === "NO_SHOW") await bookingClosed(tx, id, "booking.no_show");
+    else await bookingCancelled(tx, id, viewer);
     if (viewer === "ADMIN") {
       await recordAudit(tx, request, {
         action: "booking.update",
