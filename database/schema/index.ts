@@ -1,6 +1,7 @@
 export * from "./accounts.ts";
 export * from "./applications.ts";
 export * from "./audit.ts";
+export * from "./automation.ts";
 export * from "./bookings.ts";
 export * from "./courses.ts";
 export * from "./enums.ts";

@@ -17,6 +17,11 @@ import { recordAudit } from "../../services/audit.js";
 import type { FileStorage } from "../../services/file-storage.js";
 import { slugify } from "../../utils/slug.js";
 import { AppError, forbidden, notFound } from "../../utils/errors.js";
+import {
+  applicationDecided,
+  applicationInfoRequested,
+  applicationReviewStarted,
+} from "../notifications/events.js";
 import { replaceTeaching } from "../tutors/teaching.js";
 import { lockAccount } from "../users/users.repository.js";
 import {
@@ -57,6 +62,7 @@ export const startReview = (db: Database, request: FastifyRequest, id: string) =
       .set({ status: "UNDER_REVIEW" })
       .where(eq(tutorApplications.id, id));
     await recordEvent(tx, row, "UNDER_REVIEW", currentAccount(request).id);
+    await applicationReviewStarted(tx, row);
   });
 
 export const addNote = (db: Database, request: FastifyRequest, id: string, body: string) =>
@@ -68,13 +74,14 @@ export const addNote = (db: Database, request: FastifyRequest, id: string, body:
   });
 
 export const requestInfo = (db: Database, request: FastifyRequest, id: string, message: string) =>
-  review(db, request, id, ["UNDER_REVIEW"], async (tx) => {
+  review(db, request, id, ["UNDER_REVIEW"], async (tx, row) => {
     if (await findOpenInfoRequest(tx, id)) {
       throw new AppError(409, "REQUEST_OPEN", "The applicant has not answered the last question");
     }
     await tx
       .insert(tutorApplicationInfoRequests)
       .values({ applicationId: id, requestedBy: currentAccount(request).id, message });
+    await applicationInfoRequested(tx, row);
   });
 
 const decide = (tx: Transaction, request: FastifyRequest, id: string, values: object) =>
@@ -94,6 +101,7 @@ export const rejectApplication = (
     await recordEvent(tx, row, "REJECTED", currentAccount(request).id);
     // The reason stays with the application, where it can be erased.
     await audit(tx, request, "application.reject", id);
+    await applicationDecided(tx, row, false);
   });
 
 /** Creates the tutor profile and grants TUTOR in the same transaction as the decision. */
@@ -126,6 +134,7 @@ export const approveApplication = (db: Database, request: FastifyRequest, id: st
       .values({ userId: tutorId, role: "TUTOR", grantedBy: currentAccount(request).id });
     await recordEvent(tx, row, "APPROVED", currentAccount(request).id);
     await audit(tx, request, "application.approve", id);
+    await applicationDecided(tx, row, true);
   });
 
 /** A short-lived link for the applicant or a reviewer. Reviewer access is audited. */

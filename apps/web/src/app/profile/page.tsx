@@ -9,6 +9,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { AccountArea } from "@/components/account-area";
 import { Avatar } from "@/components/avatar";
+import { EmailPreferencesCard } from "@/components/email-preferences";
 import { FileButton } from "@/components/file-button";
 import { PersonalFields } from "@/components/personal-fields";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ export default function ProfilePage() {
         <>
           <Picture />
           <Details account={account} />
+          <EmailPreferencesCard />
           <ChangePassword email={account.email} />
           <DeleteAccount />
         </>

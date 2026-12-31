@@ -10,6 +10,28 @@ const envSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   SUPABASE_URL: z.url().transform((url) => new URL(url).origin),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(20),
+  /** Without a key, notifications appear in the app only. */
+  RESEND_API_KEY: z.string().min(10).optional(),
+  /** Such as "mschools <hello@example.com>", with a domain that is verified in Resend. */
+  EMAIL_FROM: z.string().min(5).optional(),
+  /** Without an address, no events are sent to n8n. */
+  N8N_WEBHOOK_URL: z.url({ protocol: /^https?$/ }).optional(),
+  N8N_WEBHOOK_SECRET: z.string().min(16).optional(),
+});
+
+const complete = envSchema.superRefine((env, context) => {
+  for (const [name, needed] of [
+    ["RESEND_API_KEY", "EMAIL_FROM"],
+    ["N8N_WEBHOOK_URL", "N8N_WEBHOOK_SECRET"],
+  ] as const) {
+    if (env[name] && !env[needed]) {
+      context.addIssue({
+        code: "custom",
+        path: [needed],
+        message: `Required together with ${name}`,
+      });
+    }
+  }
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -17,7 +39,7 @@ export type Env = z.infer<typeof envSchema>;
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   // Blank entries copied from .env.example count as unset.
   const provided = Object.fromEntries(Object.entries(source).filter(([, value]) => value !== ""));
-  const result = envSchema.safeParse(provided);
+  const result = complete.safeParse(provided);
   if (!result.success) {
     throw new Error(`Invalid environment variables:\n${z.prettifyError(result.error)}`);
   }

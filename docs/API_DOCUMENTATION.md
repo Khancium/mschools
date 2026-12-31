@@ -70,6 +70,11 @@ One Fastify backend serves the web application and the future Android and iOS ap
 | POST        | `/api/v1/applications/documents/:id/link`                         | Applicant or reviewer   | A download link that works for 60 seconds                                                      |
 | GET         | `/api/v1/users/me/overview`                                       | Signed in               | Counts for the dashboard                                                                       |
 | DELETE      | `/api/v1/users/me`                                                | Signed in               | Deletes the account and erases personal data                                                   |
+| GET         | `/api/v1/notifications`                                           | Signed in               | The caller's notifications, with `filter` (`all` or `unread`) and paging                       |
+| POST        | `/api/v1/notifications/:id/read`                                  | Recipient               | Marks one as read                                                                              |
+| POST        | `/api/v1/notifications/read-all`                                  | Signed in               | Marks all as read                                                                              |
+| GET, PUT    | `/api/v1/notifications/preferences`                               | Signed in               | Which optional emails the caller receives                                                      |
+| POST        | `/api/v1/admin/announcements`                                     | Admin                   | Notifies `EVERYONE` or `TUTORS`, also by email with `sendEmail`                                |
 | GET         | `/api/v1/admin/users`                                             | `user.manage`           | Users, with `search`, `role`, `status` and paging                                              |
 | GET         | `/api/v1/admin/users/:id`                                         | `user.manage`           | One user                                                                                       |
 | POST        | `/api/v1/admin/users/:id/suspend`                                 | `user.manage`           | Suspends, with a `reason`                                                                      |
@@ -137,6 +142,12 @@ Enrolling is free, because paid enrolment needs the payment module. An enrolment
 
 Archiving a course, or hiding the tutor's profile, stops new enrolments and keeps the access of current students. A course hidden by an administrator is closed to students until it is shown again.
 
+## Notifications
+
+The backend creates a notification in the same transaction as the event. `type` names the event, and `resource` holds the type and ID of the record it is about, so each client can open its own page for it. `title` and `body` are plain text. Clients can poll `?filter=unread&pageSize=1` and read `meta.total` for the unread count.
+
+Emails follow separately. `bookings`, `courses` and `announcements` can be switched off; emails about the account and tutor applications cannot. The [automation guide](AUTOMATION.md) lists all events.
+
 ## Files
 
 - An upload sends the file itself as the request body, with its own `Content-Type`. It is not a form upload.
@@ -190,14 +201,6 @@ Common error codes:
 | `LIMIT_REACHED`                         | Too many courses, modules, lessons or materials       |
 | `NOT_ENROLLED`                          | The lesson is open to enrolled students only          |
 | `ENROLLMENT_REVOKED`                    | The tutor or an administrator removed the access      |
-
-## Planned endpoint groups
-
-Endpoints are documented here as each phase adds them.
-
-| Group            | Phase |
-| ---------------- | ----- |
-| `/notifications` | 8     |
 
 ## Shared client
 

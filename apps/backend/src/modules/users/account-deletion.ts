@@ -86,7 +86,15 @@ export async function deleteOwnAccount(
       );
     // Students of the courses keep their access.
     await tx.update(courses).set({ status: "ARCHIVED" }).where(eq(courses.creatorId, userId));
-    await tx.delete(notifications).where(eq(notifications.userId, userId));
+    // Including those of other people that mention this person by name.
+    await tx
+      .delete(notifications)
+      .where(
+        or(
+          eq(notifications.userId, userId),
+          sql`${notifications.data} ->> 'aboutUserId' = ${userId}`,
+        ),
+      );
     await tx.delete(calendarConnections).where(eq(calendarConnections.userId, userId));
     await tx.delete(userRoles).where(eq(userRoles.userId, userId));
     const [profile] = await tx

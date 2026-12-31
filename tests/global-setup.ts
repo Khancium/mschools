@@ -30,6 +30,11 @@ export default async function globalSetup() {
       APP_URL: WEB_URL,
       DATABASE_URL: database.apiUrl,
       LOG_LEVEL: "error",
+      // Tests never send anything to real services.
+      RESEND_API_KEY: "",
+      EMAIL_FROM: "",
+      N8N_WEBHOOK_URL: "",
+      N8N_WEBHOOK_SECRET: "",
       SUPABASE_URL: AUTH_URL,
       SUPABASE_SERVICE_ROLE_KEY: "sb_secret_e2e_stand_in",
     },

@@ -3,6 +3,7 @@ import type {
   Booking,
   BookingSummary,
   TutorAvailability,
+  Notification,
   CourseCard,
   CourseCategory,
   CourseLesson,
@@ -40,6 +41,9 @@ import type {
 import type {
   ApplicationListQuery,
   AdminBookingListQuery,
+  AnnouncementInput,
+  EmailPreferences,
+  NotificationListQuery,
   AdminCourseListQuery,
   CourseInput,
   CourseLessonInput,
@@ -314,6 +318,15 @@ export function createApiClient(options: ApiClientOptions) {
     resourceLink: (id: string) =>
       data<FileLink>(`/course-resources/${encodeURIComponent(id)}/link`, { method: "POST" }),
 
+    notifications: (query: Partial<NotificationListQuery> = {}) =>
+      request<ApiPage<Notification>>(`/notifications${toQuery(query)}`),
+    markRead: (id: string) =>
+      request<void>(`/notifications/${encodeURIComponent(id)}/read`, { method: "POST" }),
+    markAllRead: () => request<void>("/notifications/read-all", { method: "POST" }),
+    emailPreferences: () => data<EmailPreferences>("/notifications/preferences"),
+    saveEmailPreferences: (body: EmailPreferences) =>
+      data<EmailPreferences>("/notifications/preferences", { method: "PUT", body }),
+
     register: (body: RegisterAccountInput) =>
       data<CurrentAccount>("/auth/register", { method: "POST", body }),
     me: () => data<CurrentAccount>("/auth/me"),
@@ -362,6 +375,8 @@ export function createApiClient(options: ApiClientOptions) {
       overview: () => data<AdminOverview>("/admin/overview"),
       bookings: (query: Partial<AdminBookingListQuery> = {}) =>
         request<ApiPage<BookingSummary>>(`/admin/bookings${toQuery(query)}`),
+      announce: (body: AnnouncementInput) =>
+        data<{ recipients: number }>("/admin/announcements", { method: "POST", body }),
       courses: (query: Partial<AdminCourseListQuery> = {}) =>
         request<ApiPage<CourseSummary>>(`/admin/courses${toQuery(query)}`),
       moderateCourse: (id: string, reason: string | null) =>

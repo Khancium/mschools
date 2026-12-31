@@ -146,3 +146,21 @@ export const MAX_COURSES_PER_TUTOR = 50;
 export const MAX_MODULES_PER_COURSE = 50;
 export const MAX_LESSONS_PER_MODULE = 100;
 export const MAX_RESOURCES_PER_LESSON = 20;
+
+/** Pages of the web app that notifications point to. Mobile apps map the types themselves. */
+export const NOTIFICATION_RESOURCE_PATHS = {
+  application: () => "/apply",
+  application_review: (id: string) => `/admin/applications/${id}`,
+  booking: (id: string) => `/bookings/${id}`,
+  course: (id: string) => `/teaching/courses/${id}`,
+  enrollment: (id: string) => `/learning/${id}`,
+  tutor_profile: () => "/teaching/profile",
+} as const;
+export type NotificationResourceType = keyof typeof NOTIFICATION_RESOURCE_PATHS;
+
+/** Emails that users can switch off. Account and application emails are always sent. */
+export const OPTIONAL_EMAILS = ["bookings", "courses", "announcements"] as const;
+export type OptionalEmail = (typeof OPTIONAL_EMAILS)[number];
+
+export const ANNOUNCEMENT_AUDIENCES = ["EVERYONE", "TUTORS"] as const;
+export type AnnouncementAudience = (typeof ANNOUNCEMENT_AUDIENCES)[number];

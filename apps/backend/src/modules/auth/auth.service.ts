@@ -1,6 +1,7 @@
 import { type Database, userProfiles, userRoles, users } from "@mschools/database";
 import type { RegisterAccountInput } from "@mschools/validation";
 import { AppError } from "../../utils/errors.js";
+import { accountRegistered } from "../notifications/events.js";
 import { assertLanguage } from "../reference/reference.repository.js";
 import { type Account, findAccount } from "./auth.repository.js";
 import type { Identity } from "./token-verifier.js";
@@ -26,6 +27,7 @@ export async function registerAccount(
     }
     await tx.insert(userProfiles).values({ userId, ...input });
     await tx.insert(userRoles).values({ userId, role: "USER" });
+    await accountRegistered(tx, userId);
     return (await findAccount(tx, userId))!;
   });
 }

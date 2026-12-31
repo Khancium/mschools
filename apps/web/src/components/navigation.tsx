@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { signOut, useAccount } from "@/lib/account";
+import { useUnreadCount } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
 
 /** For pages that everyone can see. Signed-in users keep their own navigation. */
@@ -38,12 +39,14 @@ export function Navigation({ account }: { account: CurrentAccount }) {
   const pathname = usePathname();
   const can = (permission: string) => account.permissions.includes(permission);
   const isOrdinaryUser = account.roles.every((role) => role === "USER");
+  const unread = useUnreadCount();
   const links = [
     { href: "/tutors", label: "Find a tutor" },
     { href: "/courses", label: "Courses" },
     { href: "/dashboard", label: "Dashboard" },
     { href: "/bookings", label: "Lessons" },
     { href: "/learning", label: "My learning" },
+    { href: "/notifications", label: unread ? `Notifications (${unread})` : "Notifications" },
     { href: "/profile", label: "Profile" },
     ...(account.roles.includes("TUTOR")
       ? [
@@ -58,6 +61,7 @@ export function Navigation({ account }: { account: CurrentAccount }) {
     ...(can("application.review") ? [{ href: "/admin/applications", label: "Applications" }] : []),
     ...(can("report.view") ? [{ href: "/admin/bookings", label: "Bookings" }] : []),
     ...(can("report.view") ? [{ href: "/admin/courses", label: "All courses" }] : []),
+    ...(can("report.view") ? [{ href: "/admin/announcements", label: "Announcements" }] : []),
     ...(can("user.manage") ? [{ href: "/admin/users", label: "Users" }] : []),
     ...(can("settings.manage") ? [{ href: "/admin/settings", label: "Settings" }] : []),
     ...(can("audit.view") ? [{ href: "/admin/audit", label: "Audit log" }] : []),

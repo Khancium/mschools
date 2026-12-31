@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import {
   auditLogs,
+  notificationDeliveries,
+  notifications,
   specializations,
   tutorApplicationEvents,
   tutorApplications,
@@ -14,7 +16,7 @@ import {
 } from "@mschools/database";
 import { createTestDatabase, devIds, type TestDatabase } from "@mschools/database/testing";
 import type { ApplicationReview, TutorApplication } from "@mschools/types";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { InjectOptions } from "fastify";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { buildApp } from "../src/app.js";
@@ -550,5 +552,55 @@ describe("administration", () => {
     expect((await call(superAdmin, "PUT", "/admin/settings/toString", { value: 1 })).status).toBe(
       404,
     );
+  });
+});
+
+describe("notifications", () => {
+  /** Who was told what about an application, in order. */
+  const sent = async (id: string) =>
+    (
+      await database.db
+        .select({
+          userId: notifications.userId,
+          type: notifications.type,
+          body: notifications.body,
+          deliveryId: notificationDeliveries.id,
+        })
+        .from(notifications)
+        .leftJoin(
+          notificationDeliveries,
+          eq(notificationDeliveries.notificationId, notifications.id),
+        )
+        .where(sql`${notifications.data} -> 'resource' ->> 'id' = ${id}`)
+        .orderBy(notifications.createdAt)
+    ).map((row) => ({ ...row, isEmailed: row.deliveryId !== null }));
+
+  it("follow the application, without the reason in the text", async () => {
+    const { userId, id } = await underReview();
+    await review(id, "request-info", "Where did you study?");
+    await call(userId, "POST", `/applications/${id}/info-response`, { text: "In Lahore" });
+    expect((await review(id, "reject", "The diploma is unreadable")).status).toBe(200);
+
+    const all = await sent(id);
+    const to = (user: string) => all.filter((row) => row.userId === user).map(({ type }) => type);
+    expect(to(userId)).toEqual([
+      "application.received",
+      "application.under_review",
+      "application.info_requested",
+      "application.rejected",
+    ]);
+    expect(to(admin)).toEqual(["application.submitted", "application.info_answered"]);
+    expect(to(superAdmin)).toEqual(["application.submitted"]);
+    expect(to(student)).toEqual([]);
+    expect(JSON.stringify(all)).not.toMatch(/diploma|Lahore|study/);
+    expect(all.filter(({ isEmailed }) => !isEmailed).map(({ type }) => type)).toEqual([
+      "application.under_review",
+    ]);
+  });
+
+  it("tells a new tutor what to do next", async () => {
+    const { userId, id } = await underReview();
+    expect((await review(id, "approve")).status).toBe(200);
+    expect((await sent(userId)).map(({ type }) => type)).toEqual(["application.approved"]);
   });
 });

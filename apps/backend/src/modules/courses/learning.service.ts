@@ -26,6 +26,7 @@ import { recordAudit } from "../../services/audit.js";
 import type { FileStorage } from "../../services/file-storage.js";
 import { AppError, forbidden, notFound } from "../../utils/errors.js";
 import type { Account } from "../auth/auth.repository.js";
+import { courseAccessChanged, courseEnrolled } from "../notifications/events.js";
 import { lockAccount } from "../users/users.repository.js";
 import {
   isListed,
@@ -164,6 +165,7 @@ export async function enroll(
         .values({ courseId, studentId: account.id })
         .returning({ id: courseEnrollments.id });
       id = created!.id;
+      await courseEnrolled(tx, id);
     }
     return getEnrollment(tx, account.id, id!);
   });
@@ -362,7 +364,11 @@ export const setEnrollmentAccess = (
   db.transaction(async (tx) => {
     const actor = currentAccount(request);
     const [found] = await tx
-      .select({ enrollment: courseEnrollments, creatorId: courses.creatorId })
+      .select({
+        enrollment: courseEnrollments,
+        creatorId: courses.creatorId,
+        courseTitle: courses.title,
+      })
       .from(courseEnrollments)
       .innerJoin(courses, eq(courses.id, courseEnrollments.courseId))
       .where(eq(courseEnrollments.id, enrollmentId))
@@ -380,6 +386,8 @@ export const setEnrollmentAccess = (
       .set({ status: hasAccess ? "ACTIVE" : "REVOKED", completedAt: null })
       .where(eq(courseEnrollments.id, enrollmentId));
     if (hasAccess) await completeFinishedEnrollments(tx, courseId, enrollmentId);
+    const { studentId } = found.enrollment;
+    await courseAccessChanged(tx, studentId, found.courseTitle, enrollmentId, hasAccess);
     if (actor.id !== found.creatorId) {
       await recordAudit(tx, request, {
         action: hasAccess ? "enrollment.restore" : "enrollment.revoke",

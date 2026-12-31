@@ -3,7 +3,6 @@ import {
   auditLogs,
   bookingReservations,
   bookings,
-  notifications,
   serviceDurations,
   tutorProfiles,
   tutorServices,
@@ -378,11 +377,6 @@ describe("booking", () => {
       note: null,
     });
     expect((await book(student, nine + 2 * HOUR, free)).status).toBe(201);
-  });
-
-  it("creates no notification yet", async () => {
-    await book(student, nine);
-    expect(await database.db.$count(notifications)).toBe(0);
   });
 });
 
