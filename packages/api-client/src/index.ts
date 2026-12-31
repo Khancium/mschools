@@ -1,4 +1,4 @@
-import type { ApiErrorBody, ApiSuccess, HealthStatus } from "@mschools/types";
+import type { ApiErrorBody, ApiSuccess, CurrentAccount, HealthStatus } from "@mschools/types";
 
 export interface ApiClientOptions {
   /** Backend origin without the /api/v1 prefix. */
@@ -86,6 +86,7 @@ export function createApiClient(options: ApiClientOptions) {
   return {
     request,
     health: async () => (await request<ApiSuccess<HealthStatus>>("/health")).data,
+    me: async () => (await request<ApiSuccess<CurrentAccount>>("/auth/me")).data,
   };
 }
 

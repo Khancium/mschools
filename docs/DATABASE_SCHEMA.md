@@ -1,6 +1,6 @@
 # mschools database schema
 
-**Status: implemented** in `database/schema` and `database/migrations`, and tested on a local PostgreSQL 17 database. Not yet applied to Supabase.
+**Status: implemented** in `database/schema` and `database/migrations`, tested on a local PostgreSQL 17 database, and applied to the Supabase development project.
 
 The design has 37 tables: the 29 listed in section 16 of the [specification](IMPLEMENTATION_SPEC.md), plus 8 that its requirements imply (marked **added**).
 
@@ -464,7 +464,7 @@ The exclusion constraints need the `btree_gist` extension.
 | Notifications                         | Recipient                        | Nobody else                                                        |
 | Audit logs                            | Platform                         | Admins see non-sensitive entries, superadmins see all              |
 
-**Row Level Security** is enabled on every table with no policy for Supabase's `anon` and `authenticated` roles, and their table privileges are revoked. Clients therefore cannot bypass the backend. The backend connects as a dedicated `mschools_api` role with explicit policies. It does not own the tables and cannot change the schema. Migrations use a separate credential.
+**Row Level Security** is enabled on every table with no policy for Supabase's `anon` and `authenticated` roles, and their table privileges are revoked. Clients therefore cannot bypass the backend. The backend connects as a dedicated `mschools_api` role with explicit policies. Migrations create it without a login; `pnpm db:api-login` sets its password per environment. It does not own the tables and cannot change the schema. Migrations use a separate credential.
 
 `audit_logs`, `booking_events` and `tutor_application_events` give `mschools_api` only `SELECT` and `INSERT`.
 
@@ -515,6 +515,7 @@ A new table needs its own grant and policy for `mschools_api` in the same migrat
 | Tutor confirmation                           | None. Bookings are confirmed automatically                           |
 | Launch currency                              | USD                                                                  |
 | Date of birth on applications                | Mandatory on submission                                              |
-| Documents of rejected applicants             | Kept indefinitely                                                    |
+| Documents of rejected applicants             | Kept indefinitely, unless the account is deleted                     |
+| Account deletion                             | Erases application data and documents                                |
 | Student booking two lessons at the same time | Rejected by the API                                                  |
 | Cancellation                                 | At least 24 hours before the lesson. No charges until payments exist |

@@ -1,13 +1,23 @@
 import { expect, it } from "vitest";
 import { loadEnv } from "./env.js";
 
-it("treats blank values as unset", () => {
-  expect(loadEnv({ API_PORT: "", NODE_ENV: "" })).toMatchObject({
+const valid = {
+  APP_URL: "http://localhost:3000/",
+  DATABASE_URL: "postgres://user:pw@localhost:5432/db",
+  SUPABASE_URL: "https://project.supabase.co",
+};
+
+it("applies defaults, treats blanks as unset and normalises origins", () => {
+  expect(loadEnv({ ...valid, API_PORT: "", NODE_ENV: "" })).toMatchObject({
     API_PORT: 4000,
     NODE_ENV: "development",
+    APP_URL: "http://localhost:3000",
   });
 });
 
-it("names the invalid variable", () => {
-  expect(() => loadEnv({ API_PORT: "abc" })).toThrow(/API_PORT/);
+it("names each invalid variable without printing its value", () => {
+  const load = () => loadEnv({ ...valid, DATABASE_URL: "hunter2", SUPABASE_URL: "" });
+  expect(load).toThrow(/DATABASE_URL/);
+  expect(load).toThrow(/SUPABASE_URL/);
+  expect(load).not.toThrow(/hunter2/);
 });

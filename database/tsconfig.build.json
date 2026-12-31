@@ -1,4 +1,4 @@
 {
   "extends": "./tsconfig.json",
-  "include": ["index.ts", "client.ts", "schema"]
+  "include": ["index.ts", "client.ts", "testing.ts", "schema", "seeds"]
 }
