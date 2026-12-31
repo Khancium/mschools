@@ -5,10 +5,7 @@ import {
   tutorApplicationNotes,
   tutorApplications,
   tutorDocuments,
-  tutorLanguages,
   tutorProfiles,
-  tutorQualifications,
-  tutorSpecializations,
   userProfiles,
   userRoles,
 } from "@mschools/database";
@@ -19,6 +16,7 @@ import { currentAccount } from "../../middleware/authenticate.js";
 import { recordAudit } from "../../services/audit.js";
 import type { FileStorage } from "../../services/file-storage.js";
 import { AppError, forbidden, notFound } from "../../utils/errors.js";
+import { replaceTeaching } from "../tutors/teaching.js";
 import { lockAccount } from "../users/users.repository.js";
 import {
   type ApplicationRow,
@@ -121,26 +119,7 @@ export const approveApplication = (db: Database, request: FastifyRequest, id: st
       experienceYears: teaching.experienceYears,
       timeZone: profile!.timeZone,
     });
-    await tx.insert(tutorLanguages).values([
-      ...teaching.languagesTaught.map(({ code, dialects }) => ({
-        tutorId,
-        languageCode: code,
-        use: "TEACHES" as const,
-        dialects,
-      })),
-      ...teaching.languagesSpoken.map(({ code, level }) => ({
-        tutorId,
-        languageCode: code,
-        use: "SPEAKS" as const,
-        proficiency: level,
-      })),
-    ]);
-    await tx
-      .insert(tutorSpecializations)
-      .values(
-        teaching.specializationIds.map((specializationId) => ({ tutorId, specializationId })),
-      );
-    await tx.insert(tutorQualifications).values(education.map((item) => ({ tutorId, ...item })));
+    await replaceTeaching(tx, tutorId, { ...teaching, qualifications: education });
     await tx
       .insert(userRoles)
       .values({ userId: tutorId, role: "TUTOR", grantedBy: currentAccount(request).id });

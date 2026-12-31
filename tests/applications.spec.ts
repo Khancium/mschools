@@ -155,17 +155,19 @@ test("a superadmin changes a setting and finds it in the audit log", async ({ pa
   await expect(page.getByText("Applications waiting")).toBeVisible();
 
   await page.getByRole("link", { name: "Settings" }).click();
-  await page.getByLabel("Platform markup (percent)").fill("12.5");
+  await page.getByLabel("Cancellation notice (hours)").fill("36");
   await page
-    .locator("section", { hasText: "Platform markup" })
+    .locator("section", { hasText: "Cancellation notice" })
     .getByRole("button", { name: "Save" })
     .click();
   await expect(page.getByText("Saved.")).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel("Platform markup (percent)")).toHaveValue("12.5");
+  await expect(page.getByLabel("Cancellation notice (hours)")).toHaveValue("36");
 
   await page.getByRole("link", { name: "Audit log" }).click();
   await page.getByLabel(/^Action/).fill("setting");
   await page.getByRole("button", { name: "Search" }).click();
-  await expect(page.getByRole("cell", { name: /pricing.markup_bps/ }).first()).toBeVisible();
+  await expect(
+    page.getByRole("cell", { name: /booking.cancellation_notice_minutes/ }).first(),
+  ).toBeVisible();
 });

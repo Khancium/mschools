@@ -73,8 +73,17 @@ export type StudentGroup = (typeof STUDENT_GROUPS)[number];
 export const TEACHING_FORMATS = ["INDIVIDUAL", "GROUP", "BOTH"] as const;
 export type TeachingFormat = (typeof TEACHING_FORMATS)[number];
 
-/** Lesson lengths in minutes that applicants can choose. */
-export const LESSON_DURATIONS = [30, 45, 60, 90, 120] as const;
+/** Lesson lengths in minutes that tutors can offer. */
+export const LESSON_DURATIONS = [15, 30, 45, 60, 90, 120] as const;
 
 /** Checked when an application is submitted, and again when it is approved. */
 export const MIN_TUTOR_AGE = 18;
+
+/** HIDDEN is the tutor's choice. SUSPENDED is set and lifted only by administrators. */
+export const TUTOR_PROFILE_STATUSES = ["ACTIVE", "HIDDEN", "SUSPENDED"] as const;
+export type TutorProfileStatus = (typeof TUTOR_PROFILE_STATUSES)[number];
+
+/** Only a trial lesson can be free, and it can be no longer than this. */
+export const MAX_TRIAL_MINUTES = 30;
+export const MAX_BASE_PRICE_MINOR = 1_000_000;
+export const MAX_SERVICES_PER_TUTOR = 30;

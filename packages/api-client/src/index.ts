@@ -1,5 +1,11 @@
 import type {
   AdminOverview,
+  PriceQuote,
+  PublicTutor,
+  ServiceCategory,
+  TutorCard,
+  TutorProfile,
+  TutorService,
   ApplicationReview,
   ApplicationSummary,
   AuditEntry,
@@ -21,6 +27,10 @@ import type {
 } from "@mschools/types";
 import type {
   ApplicationListQuery,
+  ServiceInput,
+  TutorListQuery,
+  TutorProfileInput,
+  TutorStatusInput,
   AuditListQuery,
   DocumentUploadQuery,
   SaveApplicationInput,
@@ -136,12 +146,36 @@ export function createApiClient(options: ApiClientOptions) {
     });
   const application = (id: string) => `/applications/${encodeURIComponent(id)}`;
 
+  const tutorProfile = (id: string) => `/tutor-profiles/${encodeURIComponent(id)}`;
+
   return {
     request,
     health: () => data<HealthStatus>("/health"),
     languages: () => data<Language[]>("/languages"),
 
     specializations: () => data<Specialization[]>("/specializations"),
+    serviceCategories: () => data<ServiceCategory[]>("/service-categories"),
+    quote: (basePriceMinor: number) =>
+      data<PriceQuote>(`/pricing/quote${toQuery({ basePriceMinor })}`),
+
+    /** Public tutor pages. */
+    tutors: (query: Partial<TutorListQuery> = {}) =>
+      request<ApiPage<TutorCard>>(`/tutors${toQuery(query)}`),
+    tutor: (slug: string) => data<PublicTutor>(`/tutors/${encodeURIComponent(slug)}`),
+
+    /** Managed by the tutor, or by an administrator. The id is the tutor's account ID. */
+    tutorProfile: (id: string) => data<TutorProfile>(tutorProfile(id)),
+    saveTutorProfile: (id: string, body: TutorProfileInput) =>
+      data<TutorProfile>(tutorProfile(id), { method: "PUT", body }),
+    setTutorStatus: (id: string, status: TutorStatusInput["status"]) =>
+      data<TutorProfile>(`${tutorProfile(id)}/status`, { method: "PUT", body: { status } }),
+    services: (tutorId: string) => data<TutorService[]>(`${tutorProfile(tutorId)}/services`),
+    createService: (tutorId: string, body: ServiceInput) =>
+      data<TutorService[]>(`${tutorProfile(tutorId)}/services`, { method: "POST", body }),
+    updateService: (id: string, body: ServiceInput) =>
+      data<TutorService[]>(`/services/${encodeURIComponent(id)}`, { method: "PUT", body }),
+    archiveService: (id: string) =>
+      data<TutorService[]>(`/services/${encodeURIComponent(id)}`, { method: "DELETE" }),
 
     register: (body: RegisterAccountInput) =>
       data<CurrentAccount>("/auth/register", { method: "POST", body }),

@@ -192,18 +192,18 @@ These are deactivated instead of deleted, so existing references stay valid.
 
 **`tutor_profiles`**: created only by approval. Name and picture come from `user_profiles`.
 
-| Column                                 | Type                 | Notes                                 |
-| -------------------------------------- | -------------------- | ------------------------------------- |
-| `user_id`                              | uuid                 | PK, FK `users`                        |
-| `application_id`                       | uuid                 | FK `tutor_applications`, unique       |
-| `slug`                                 | text                 | Unique. Public URL                    |
-| `status`                               | tutor_profile_status | Default `ACTIVE`                      |
-| `headline`, `biography`, `methodology` | text?                |                                       |
-| `experience_years`                     | smallint?            | Check `between 0 and 80`              |
-| `time_zone`                            | text                 | Zone in which availability is defined |
-| `buffer_minutes`                       | smallint             | Default 0. Check `between 0 and 240`  |
-| `min_notice_minutes`                   | integer              | Default 1440. Check `>= 0`            |
-| `max_advance_days`                     | smallint             | Default 60. Check `between 1 and 365` |
+| Column                                 | Type                 | Notes                                                         |
+| -------------------------------------- | -------------------- | ------------------------------------------------------------- |
+| `user_id`                              | uuid                 | PK, FK `users`                                                |
+| `application_id`                       | uuid                 | FK `tutor_applications`, unique                               |
+| `slug`                                 | text                 | Unique. Public URL                                            |
+| `status`                               | tutor_profile_status | Default `ACTIVE`. Tutors set `HIDDEN`, admins set `SUSPENDED` |
+| `headline`, `biography`, `methodology` | text?                |                                                               |
+| `experience_years`                     | smallint?            | Check `between 0 and 80`                                      |
+| `time_zone`                            | text                 | Zone in which availability is defined                         |
+| `buffer_minutes`                       | smallint             | Default 0. Check `between 0 and 240`                          |
+| `min_notice_minutes`                   | integer              | Default 1440. Check `>= 0`                                    |
+| `max_advance_days`                     | smallint             | Default 60. Check `between 1 and 365`                         |
 
 **`tutor_languages`**: PK `(tutor_id, language_code, use)`. `tutor_id` FK `tutor_profiles`, `language_code` FK `languages`, `use` language_use, `proficiency` text?, `dialects` text[] default `{}`. Index on `(language_code, use)` for discovery.
 
@@ -514,6 +514,8 @@ A new table needs its own grant and policy for `mschools_api` in the same migrat
 | -------------------------------------------- | -------------------------------------------------------------------- |
 | Tutor confirmation                           | None. Bookings are confirmed automatically                           |
 | Launch currency                              | USD                                                                  |
+| Free lessons                                 | Only trials of up to 30 minutes                                      |
+| Minimum age of tutors                        | 18                                                                   |
 | Date of birth on applications                | Mandatory on submission                                              |
 | Documents of rejected applicants             | Kept indefinitely, unless the account is deleted                     |
 | Account deletion                             | Erases application data and documents                                |

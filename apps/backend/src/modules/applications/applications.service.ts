@@ -1,8 +1,6 @@
 import { DOCUMENT_MIME_TYPES, MAX_APPLICATION_DOCUMENTS } from "@mschools/constants";
 import {
   type Database,
-  languages,
-  specializations,
   type Transaction,
   tutorApplicationEvents,
   tutorApplicationInfoRequests,
@@ -17,11 +15,12 @@ import {
   type DocumentUploadQuery,
   type SaveApplicationInput,
 } from "@mschools/validation";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import type { FileStorage } from "../../services/file-storage.js";
 import { AppError, forbidden, notFound } from "../../utils/errors.js";
 import { checkFile } from "../../utils/files.js";
 import type { Account } from "../auth/auth.repository.js";
+import { findUnsupported } from "../tutors/teaching.js";
 import { lockAccount } from "../users/users.repository.js";
 import {
   type ApplicationRow,
@@ -109,29 +108,6 @@ export function parseSubmission(row: ApplicationRow): ApplicationSubmission {
   );
 }
 
-async function assertReferences(tx: Transaction, { teaching }: ApplicationSubmission) {
-  const codes = [
-    ...new Set([...teaching.languagesTaught, ...teaching.languagesSpoken].map(({ code }) => code)),
-  ];
-  const knownLanguages = await tx.$count(
-    languages,
-    and(inArray(languages.code, codes), eq(languages.isActive, true)),
-  );
-  if (knownLanguages !== codes.length) {
-    throw invalid([{ path: "/teaching/languagesTaught", message: "Choose supported languages" }]);
-  }
-  const ids = teaching.specializationIds;
-  const knownSpecializations = await tx.$count(
-    specializations,
-    and(inArray(specializations.id, ids), eq(specializations.isActive, true)),
-  );
-  if (knownSpecializations !== ids.length) {
-    throw invalid([
-      { path: "/teaching/specializationIds", message: "Choose supported specializations" },
-    ]);
-  }
-}
-
 export async function submitApplication(
   db: Database,
   account: Account,
@@ -141,7 +117,12 @@ export async function submitApplication(
     const row = await lockOwn(tx, account, id);
     if (row.status !== "DRAFT") throw invalidStatus(row);
     const content = parseSubmission(row);
-    await assertReferences(tx, content);
+    const unsupported = await findUnsupported(tx, content.teaching);
+    if (unsupported.length > 0) {
+      throw invalid(
+        unsupported.map(({ field, message }) => ({ path: `/teaching/${field}`, message })),
+      );
+    }
     const resumes = await tx.$count(
       tutorDocuments,
       and(

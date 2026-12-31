@@ -9,7 +9,7 @@ Phases run in order. Each one is reported and approved before the next begins. F
 | 2     | Backend foundation and authentication | Done        |
 | 3     | User management and profiles          | Done        |
 | 4     | Tutor applications and administration | Done        |
-| 5     | Tutor profiles and services           | Not started |
+| 5     | Tutor profiles and services           | Done        |
 | 6     | Scheduling and booking                | Not started |
 | 7     | Courses and learning management       | Not started |
 | 8     | Notifications and automation          | Not started |
@@ -20,7 +20,7 @@ Payments and video conferencing are outside the initial release.
 
 ## Next
 
-Phase 5: public tutor profiles, services with prices, and tutor search.
+Phase 6: tutor availability, lesson slots and bookings.
 
 ## Tools added later
 

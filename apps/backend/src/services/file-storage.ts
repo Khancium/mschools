@@ -17,6 +17,8 @@ export interface FileStorage {
   upload(bucket: Bucket, path: string, content: Buffer, mimeType: string): Promise<void>;
   /** With a download name, the browser saves the file instead of displaying it. */
   signedUrl(bucket: Bucket, path: string, seconds: number, downloadAs?: string): Promise<string>;
+  /** Links to several files in one call, by path. Missing files are left out. */
+  signedUrls(bucket: Bucket, paths: string[], seconds: number): Promise<Map<string, string>>;
   /** Succeeds for files that are already gone. */
   remove(bucket: Bucket, paths: string[]): Promise<void>;
 }
@@ -52,6 +54,18 @@ export function createSupabaseStorage(
       const url = new URL(`/storage/v1${(result as { signedURL: string }).signedURL}`, supabaseUrl);
       if (downloadAs) url.searchParams.set("download", downloadAs);
       return url.href;
+    },
+    async signedUrls(bucket, paths, seconds) {
+      if (paths.length === 0) return new Map();
+      const results = (await call("POST", `/object/sign/${bucket}`, {
+        expiresIn: seconds,
+        paths,
+      })) as { path: string; signedURL: string | null }[];
+      return new Map(
+        results.flatMap(({ path, signedURL }) =>
+          signedURL ? [[path, new URL(`/storage/v1${signedURL}`, supabaseUrl).href]] : [],
+        ),
+      );
     },
     async remove(bucket, paths) {
       if (paths.length > 0) await call("DELETE", `/object/${bucket}`, { prefixes: paths });
