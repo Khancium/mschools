@@ -215,3 +215,102 @@ test("a day off removes lesson times, and an admin cancels a booking", async ({
   await expect(student.getByText("Platform rules")).toBeVisible();
   await expect(student.getByRole("button", { name: "Cancel lesson" })).toHaveCount(0);
 });
+
+test("a tutor publishes a course, a student completes it, and an admin hides it", async ({
+  page: tutor,
+  browser,
+}) => {
+  tutor.on("dialog", (dialog) => void dialog.accept());
+  await signIn(tutor, TUTOR_EMAIL);
+  await tutor.getByRole("link", { name: "My courses" }).click();
+  await tutor.getByRole("button", { name: "Add a course" }).click();
+  await tutor.getByRole("button", { name: "Create draft" }).click();
+  await expect(tutor.getByText("Enter a title")).toBeVisible();
+  await tutor.getByLabel("Course title").fill("English at work");
+  await tutor.getByLabel("Course description").fill("Short lessons about meetings and email.");
+  await tutor.getByLabel("Category").selectOption({ label: "Conversation" });
+  await tutor.getByLabel("Language").selectOption({ label: "English" });
+  await tutor.getByLabel("Level").selectOption({ label: "Intermediate" });
+  await tutor.getByLabel(/What students will learn/).fill("Lead a meeting\nWrite clear email");
+  await tutor.getByRole("button", { name: "Create draft" }).click();
+  await expect(tutor.getByRole("heading", { name: "English at work: Draft" })).toBeVisible();
+
+  await tutor.getByRole("button", { name: "Publish" }).click();
+  await expect(tutor.getByText("A published course needs at least one lesson")).toBeVisible();
+  await tutor.getByLabel("Module title").fill("Meetings");
+  await tutor.getByRole("button", { name: "Add module" }).click();
+  for (const [title, text] of [
+    ["Agreeing", "Say **yes** politely.\n\n<b>raw html</b>"],
+    ["Opening", "Welcome everyone."],
+  ] as const) {
+    await tutor.getByRole("button", { name: "Add a lesson to Meetings" }).click();
+    await tutor.getByLabel("Lesson title").fill(title);
+    await tutor.getByLabel(/^Text/).fill(text);
+    if (title === "Opening") await tutor.getByLabel(/^Preview/).check();
+    await tutor.getByRole("button", { name: "Create lesson" }).click();
+    await expect(tutor.getByRole("button", { name: `Edit ${title}` })).toBeVisible();
+  }
+  await tutor.getByRole("button", { name: "Move Opening up" }).click();
+  await expect(tutor.getByRole("button", { name: "Move Opening up" })).toBeDisabled();
+
+  await tutor.getByRole("button", { name: "Edit Agreeing" }).click();
+  await tutor.getByLabel("Title of the material").fill("Useful phrases");
+  await tutor.getByLabel("Choose a file").setInputFiles({
+    name: "phrases.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.7 phrases"),
+  });
+  await expect(tutor.getByText("Document: Useful phrases")).toBeVisible();
+  await tutor.getByLabel("Type of material").selectOption({ label: "Video link" });
+  await tutor.getByLabel("Title of the material").fill("A real meeting");
+  await tutor.getByLabel("Web address").fill("https://video.example.com/meeting");
+  await tutor.getByRole("button", { name: "Add link" }).click();
+  await expect(tutor.getByText("Video link: A real meeting")).toBeVisible();
+  await tutor.getByRole("button", { name: "Publish" }).click();
+  await expect(tutor.getByRole("heading", { name: "English at work: Published" })).toBeVisible();
+
+  const student = await (await browser.newContext()).newPage();
+  const { name } = await registerNewUser(student);
+  await student.getByRole("link", { name: "Courses", exact: true }).click();
+  await student.getByLabel("Level").selectOption({ label: "Intermediate" });
+  await student.getByRole("button", { name: "Search" }).click();
+  await student.getByRole("link", { name: "English at work" }).click();
+  await expect(heading(student, "English at work")).toBeVisible();
+  await expect(student.getByRole("link", { name: "Agreeing" })).toHaveCount(0);
+  await student.getByRole("link", { name: "Opening (preview)" }).click();
+  await expect(student.getByText("Welcome everyone.")).toBeVisible();
+  await student.getByRole("link", { name: "English at work" }).click();
+  await student.getByRole("button", { name: "Enrol" }).click();
+  await expect(student.getByText("0 of 2 lessons completed")).toBeVisible();
+
+  await student.getByRole("link", { name: "Opening" }).first().click();
+  await student.getByRole("button", { name: "Mark as completed" }).click();
+  await expect(student.getByRole("button", { name: "Mark as not completed" })).toBeVisible();
+  await student.getByRole("link", { name: "Next lesson: Agreeing" }).click();
+  await expect(student.locator("strong", { hasText: "yes" })).toBeVisible();
+  await expect(student.locator("b")).toHaveCount(0);
+  const download = student.waitForEvent("download");
+  await student.getByRole("button", { name: "Download Useful phrases" }).click();
+  expect((await download).suggestedFilename()).toBe("Useful phrases.pdf");
+  await student.getByRole("button", { name: "Mark as completed" }).click();
+  await student.getByRole("link", { name: "English at work" }).click();
+  await expect(student.getByText("You have completed this course.")).toBeVisible();
+
+  await tutor.reload();
+  const row = tutor.getByRole("row", { name });
+  await expect(row).toContainText("2 of 2");
+  await expect(row).toContainText("Completed");
+
+  const admin = await (await browser.newContext()).newPage();
+  await signIn(admin, ADMIN_EMAIL);
+  await admin.getByRole("link", { name: "All courses" }).click();
+  await admin.getByRole("link", { name: "English at work" }).click();
+  await admin.getByLabel("Reason").fill("Contains copied text");
+  await admin.getByRole("button", { name: "Hide course" }).click();
+  await expect(admin.getByRole("button", { name: "Show course again" })).toBeVisible();
+  await tutor.reload();
+  await expect(tutor.getByText("Contains copied text")).toBeVisible();
+  // Lists stay fresh for 30 seconds, so load the page again.
+  await student.goto("/learning");
+  await expect(student.getByText("This course is not available at the moment.")).toBeVisible();
+});

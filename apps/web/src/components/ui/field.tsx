@@ -85,6 +85,26 @@ export function TextAreaField({
   );
 }
 
+interface FilterFieldProps {
+  label: string;
+  name: string;
+  options: { value: string; label: string }[] | undefined;
+}
+
+/** A choice in a search form, where "Any" leaves the filter out. */
+export function FilterField({ label, name, options = [] }: FilterFieldProps) {
+  return (
+    <SelectField label={label} name={name}>
+      <option value="">Any</option>
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </SelectField>
+  );
+}
+
 interface CheckboxGroupProps<T extends string | number> extends FieldProps {
   options: { value: T; label: string }[];
   value: readonly T[];

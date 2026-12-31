@@ -20,6 +20,9 @@ export function PublicNavigation() {
         <Link href="/tutors" className="text-muted-foreground hover:text-foreground">
           Find a tutor
         </Link>
+        <Link href="/courses" className="text-muted-foreground hover:text-foreground">
+          Courses
+        </Link>
         <Link href="/login" className={buttonVariants({ variant: "ghost", className: "ml-auto" })}>
           Sign in
         </Link>
@@ -37,20 +40,24 @@ export function Navigation({ account }: { account: CurrentAccount }) {
   const isOrdinaryUser = account.roles.every((role) => role === "USER");
   const links = [
     { href: "/tutors", label: "Find a tutor" },
+    { href: "/courses", label: "Courses" },
     { href: "/dashboard", label: "Dashboard" },
     { href: "/bookings", label: "Lessons" },
+    { href: "/learning", label: "My learning" },
     { href: "/profile", label: "Profile" },
     ...(account.roles.includes("TUTOR")
       ? [
           { href: "/teaching/profile", label: "Tutor profile" },
           { href: "/teaching/services", label: "Services" },
           { href: "/teaching/availability", label: "Availability" },
+          { href: "/teaching/courses", label: "My courses" },
         ]
       : []),
     ...(isOrdinaryUser ? [{ href: "/apply", label: "Become a tutor" }] : []),
     ...(can("report.view") ? [{ href: "/admin", label: "Admin" }] : []),
     ...(can("application.review") ? [{ href: "/admin/applications", label: "Applications" }] : []),
     ...(can("report.view") ? [{ href: "/admin/bookings", label: "Bookings" }] : []),
+    ...(can("report.view") ? [{ href: "/admin/courses", label: "All courses" }] : []),
     ...(can("user.manage") ? [{ href: "/admin/users", label: "Users" }] : []),
     ...(can("settings.manage") ? [{ href: "/admin/settings", label: "Settings" }] : []),
     ...(can("audit.view") ? [{ href: "/admin/audit", label: "Audit log" }] : []),

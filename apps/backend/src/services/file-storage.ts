@@ -1,5 +1,7 @@
 import {
   AVATAR_MIME_TYPES,
+  COURSE_FILE_MIME_TYPES,
+  MAX_COURSE_FILE_BYTES,
   DOCUMENT_MIME_TYPES,
   MAX_AVATAR_BYTES,
   MAX_DOCUMENT_BYTES,
@@ -10,6 +12,10 @@ import { supabaseHeaders } from "./supabase-headers.js";
 export const BUCKETS = {
   "tutor-documents": { maxBytes: MAX_DOCUMENT_BYTES, mimeTypes: DOCUMENT_MIME_TYPES },
   avatars: { maxBytes: MAX_AVATAR_BYTES, mimeTypes: AVATAR_MIME_TYPES },
+  "course-files": {
+    maxBytes: MAX_COURSE_FILE_BYTES,
+    mimeTypes: [...new Set(Object.values(COURSE_FILE_MIME_TYPES).flat())],
+  },
 } as const;
 export type Bucket = keyof typeof BUCKETS;
 

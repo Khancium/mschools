@@ -14,6 +14,19 @@ const SIGNATURES: Record<string, { extension: string; matches: (content: Buffer)
     extension: "png",
     matches: (content) => content.subarray(0, 8).toString("latin1") === "\x89PNG\r\n\x1a\n",
   },
+  "audio/mpeg": {
+    extension: "mp3",
+    // An ID3 tag, or the first audio frame.
+    matches: (content) =>
+      content.subarray(0, 3).toString("latin1") === "ID3" ||
+      (content[0] === 0xff && (content[1]! & 0xe0) === 0xe0),
+  },
+  "audio/wav": {
+    extension: "wav",
+    matches: (content) =>
+      content.subarray(0, 4).toString("latin1") === "RIFF" &&
+      content.subarray(8, 12).toString("latin1") === "WAVE",
+  },
   "image/webp": {
     extension: "webp",
     matches: (content) =>

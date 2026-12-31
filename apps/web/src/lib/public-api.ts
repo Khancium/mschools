@@ -6,12 +6,15 @@ const api = createApiClient({
   baseUrl: process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000",
 });
 
-/** Loaded once per request, for the page and its title. */
-export const getPublicTutor = cache(async (slug: string) => {
+const orNull = async <T>(request: Promise<T>): Promise<T | null> => {
   try {
-    return await api.tutor(slug);
+    return await request;
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null;
     throw error;
   }
-});
+};
+
+/** Loaded once per request, for the page and its title. */
+export const getPublicTutor = cache((slug: string) => orNull(api.tutor(slug)));
+export const getPublicCourse = cache((slug: string) => orNull(api.course(slug)));

@@ -112,3 +112,37 @@ export type AvailabilityExceptionType = (typeof AVAILABILITY_EXCEPTION_TYPES)[nu
 /** Lessons start on full and half hours of the tutor's clock. */
 export const SLOT_STEP_MINUTES = 30;
 export const MAX_AVAILABILITY_EXCEPTIONS = 100;
+
+export const COURSE_LEVELS = ["BEGINNER", "INTERMEDIATE", "ADVANCED", "ALL_LEVELS"] as const;
+export type CourseLevel = (typeof COURSE_LEVELS)[number];
+
+/** WITHDRAWN is the student's choice. REVOKED is set by the tutor or an administrator. */
+export const ENROLLMENT_STATUSES = ["ACTIVE", "COMPLETED", "WITHDRAWN", "REVOKED"] as const;
+export type EnrollmentStatus = (typeof ENROLLMENT_STATUSES)[number];
+
+export const RESOURCE_TYPES = [
+  "IMAGE",
+  "VIDEO_LINK",
+  "DOCUMENT",
+  "WORKSHEET",
+  "AUDIO",
+  "LINK",
+] as const;
+export type ResourceType = (typeof RESOURCE_TYPES)[number];
+
+export const LINK_RESOURCE_TYPES = ["VIDEO_LINK", "LINK"] as const;
+export const FILE_RESOURCE_TYPES = ["IMAGE", "DOCUMENT", "WORKSHEET", "AUDIO"] as const;
+export type FileResourceType = (typeof FILE_RESOURCE_TYPES)[number];
+
+export const COURSE_FILE_MIME_TYPES: Record<FileResourceType, readonly string[]> = {
+  IMAGE: AVATAR_MIME_TYPES,
+  DOCUMENT: ["application/pdf"],
+  WORKSHEET: ["application/pdf"],
+  AUDIO: ["audio/mpeg", "audio/wav"],
+};
+export const MAX_COURSE_FILE_BYTES = 20 * 1024 * 1024;
+
+export const MAX_COURSES_PER_TUTOR = 50;
+export const MAX_MODULES_PER_COURSE = 50;
+export const MAX_LESSONS_PER_MODULE = 100;
+export const MAX_RESOURCES_PER_LESSON = 20;

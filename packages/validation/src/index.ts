@@ -10,6 +10,7 @@ import {
 
 export * from "./applications.js";
 export * from "./bookings.js";
+export * from "./courses.js";
 export * from "./money.js";
 export * from "./tutors.js";
 export { type PaginationQuery, paginationQuerySchema, timeZoneSchema } from "./common.js";

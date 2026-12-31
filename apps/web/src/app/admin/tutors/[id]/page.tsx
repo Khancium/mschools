@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { AccountArea } from "@/components/account-area";
 import { AvailabilityEditor } from "@/components/availability-editor";
+import { CourseList } from "@/components/course-list";
 import { ServiceManager } from "@/components/service-manager";
 import { TutorProfileEditor } from "@/components/tutor-profile-editor";
 
@@ -21,6 +22,8 @@ export default function ManageTutorPage() {
           <ServiceManager tutorId={id} />
           <h2 className="text-xl font-semibold">Availability</h2>
           <AvailabilityEditor tutorId={id} />
+          <h2 className="text-xl font-semibold">Courses</h2>
+          <CourseList tutorId={id} />
         </>
       )}
     </AccountArea>

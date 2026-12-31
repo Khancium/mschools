@@ -30,6 +30,31 @@ One Fastify backend serves the web application and the future Android and iOS ap
 | POST        | `/api/v1/bookings/:id/complete`                                   | Tutor or admin          | Marks a lesson that has ended as completed                                                     |
 | POST        | `/api/v1/bookings/:id/no-show`                                    | Tutor or admin          | Reports who did not attend, with `party`                                                       |
 | GET         | `/api/v1/admin/bookings`                                          | `report.view`           | All bookings, with `search`, `status` and paging                                               |
+| GET         | `/api/v1/course-categories`                                       | Public                  | Categories of courses                                                                          |
+| GET         | `/api/v1/courses`                                                 | Public                  | Published courses. Filters: `search`, `language`, `level`, `categoryId`                        |
+| GET         | `/api/v1/courses/:slug`                                           | Public                  | A published course with its outline, without lesson content                                    |
+| GET, POST   | `/api/v1/tutor-profiles/:id/courses`                              | Tutor or admin          | Lists a tutor's courses, or starts a draft                                                     |
+| GET, PUT    | `/api/v1/managed-courses/:id`                                     | Tutor or admin          | The whole course for editing, or replaces its details                                          |
+| PUT         | `/api/v1/managed-courses/:id/status`                              | Tutor or admin          | `PUBLISHED` or `ARCHIVED`                                                                      |
+| PUT, DELETE | `/api/v1/managed-courses/:id/cover`                               | Tutor or admin          | Replaces or removes the cover                                                                  |
+| POST        | `/api/v1/managed-courses/:id/modules`                             | Tutor or admin          | Adds a module                                                                                  |
+| GET         | `/api/v1/managed-courses/:id/enrollments`                         | Tutor or admin          | Students with their progress                                                                   |
+| PUT, DELETE | `/api/v1/course-modules/:id`                                      | Tutor or admin          | Renames or archives a module                                                                   |
+| PUT         | `/api/v1/course-modules/:id/position`                             | Tutor or admin          | Moves a module. The first `position` is 1                                                      |
+| POST        | `/api/v1/course-modules/:id/lessons`                              | Tutor or admin          | Adds a lesson                                                                                  |
+| PUT, DELETE | `/api/v1/course-lessons/:id`                                      | Tutor or admin          | Replaces or archives a lesson                                                                  |
+| PUT         | `/api/v1/course-lessons/:id/position`                             | Tutor or admin          | Moves a lesson within its module                                                               |
+| POST        | `/api/v1/course-lessons/:id/links`                                | Tutor or admin          | Adds a video link or another https address                                                     |
+| POST        | `/api/v1/course-lessons/:id/files`                                | Tutor or admin          | Uploads a file, with `type` and `title` in the query                                           |
+| DELETE      | `/api/v1/course-resources/:id`                                    | Tutor or admin          | Removes a link or file                                                                         |
+| PUT         | `/api/v1/enrollments/:id/access`                                  | Tutor or admin          | Removes a student's access, or gives it back, with `hasAccess`                                 |
+| GET, POST   | `/api/v1/enrollments`                                             | `course.enroll`         | The caller's courses, or enrols with `courseId`                                                |
+| GET, DELETE | `/api/v1/enrollments/:id`                                         | Student                 | One course with progress, or leaves it                                                         |
+| PUT         | `/api/v1/enrollments/:id/lessons/:lessonId`                       | Student                 | Marks a lesson, with `isCompleted`                                                             |
+| GET         | `/api/v1/course-lessons/:id`                                      | People with access      | The content of a lesson                                                                        |
+| POST        | `/api/v1/course-resources/:id/link`                               | People with access      | A link to a file that works for one hour                                                       |
+| GET         | `/api/v1/admin/courses`                                           | Admin                   | All courses, with `search`, `status` and paging                                                |
+| PUT         | `/api/v1/admin/courses/:id/moderation`                            | Admin                   | Hides a course with a `reason`, or shows it again with `null`                                  |
 | POST        | `/api/v1/auth/register`                                           | Valid token             | Creates the account. The email comes from the token                                            |
 | GET         | `/api/v1/auth/me`                                                 | Signed in               | Account ID, email, roles and permissions                                                       |
 | GET, PATCH  | `/api/v1/profiles/me`                                             | Signed in               | The caller's profile                                                                           |
@@ -102,10 +127,21 @@ A booking stores the prices of that moment. The client sends `expectedPriceMinor
 
 Students and tutors can cancel until `cancelUntil`, 24 hours before the lesson by default. Tutors can report only an absent student, admins either party. Changing availability, or hiding a profile, does not affect lessons that are already booked.
 
+## Courses
+
+`DRAFT` → `PUBLISHED` → `ARCHIVED`, and an archived course can be published again. A draft can also be archived. A published course always has at least one lesson. Every change to a course returns the whole course.
+
+A lesson holds Markdown text, links and files. Clients must not render HTML in the text. A lesson can be opened by enrolled students, the tutor of the course and administrators. A preview lesson of a published course is open to every signed-in user.
+
+Enrolling is free, because paid enrolment needs the payment module. An enrolment says nothing about payment. Leaving a course keeps the progress for a later return. An enrolment is completed when every lesson is marked as completed. Lessons added later do not reopen it.
+
+Archiving a course, or hiding the tutor's profile, stops new enrolments and keeps the access of current students. A course hidden by an administrator is closed to students until it is shown again.
+
 ## Files
 
 - An upload sends the file itself as the request body, with its own `Content-Type`. It is not a form upload.
-- Documents: PDF, JPEG or PNG, up to 10 MB each and 10 per application. Profile pictures: JPEG, PNG or WebP, up to 2 MB.
+- Documents: PDF, JPEG or PNG, up to 10 MB each and 10 per application. Profile pictures and course covers: JPEG, PNG or WebP, up to 2 MB.
+- Course materials, up to 20 MB each and 20 per lesson: `IMAGE` as JPEG, PNG or WebP, `DOCUMENT` and `WORKSHEET` as PDF, `AUDIO` as MP3 or WAV. Videos are added as links.
 - The backend checks that the content matches the declared type.
 - All storage is private. Links are signed and expire, so clients must request a new one instead of storing it.
 
@@ -150,15 +186,18 @@ Common error codes:
 | `CANCELLATION_TOO_LATE`                 | Less than the cancellation notice remains             |
 | `LESSON_NOT_STARTED`, `LESSON_NOT_OVER` | Too early to report the outcome                       |
 | `TOO_MANY_EXCEPTIONS`                   | The tutor has 100 upcoming exceptions                 |
+| `COURSE_EMPTY`                          | A published course needs at least one lesson          |
+| `LIMIT_REACHED`                         | Too many courses, modules, lessons or materials       |
+| `NOT_ENROLLED`                          | The lesson is open to enrolled students only          |
+| `ENROLLMENT_REVOKED`                    | The tutor or an administrator removed the access      |
 
 ## Planned endpoint groups
 
 Endpoints are documented here as each phase adds them.
 
-| Group                      | Phase |
-| -------------------------- | ----- |
-| `/courses`, `/enrollments` | 7     |
-| `/notifications`           | 8     |
+| Group            | Phase |
+| ---------------- | ----- |
+| `/notifications` | 8     |
 
 ## Shared client
 
