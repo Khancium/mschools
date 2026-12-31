@@ -46,6 +46,7 @@
 - Nobody can decide their own application or change their own roles.
 - An `ADMIN` cannot manage an account that holds `ADMIN` or `SUPER_ADMIN`.
 - An `ADMIN` can change only settings marked `admin_editable`.
+- Tutors can hide and show their own profile. Only an admin can suspend a tutor profile or end the suspension, and never their own.
 - A tutor cannot book their own service.
 - A student cannot hold two lessons at the same time.
 - Students and tutors can cancel only at least 24 hours before a lesson. Admins can cancel at any time.

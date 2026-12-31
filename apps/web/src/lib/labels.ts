@@ -7,6 +7,7 @@ import type {
   StudentGroup,
   TeachingFormat,
   TutorApplicationStatus,
+  TutorProfileStatus,
 } from "@mschools/constants";
 
 export const roleLabel: Record<Role, string> = {
@@ -63,4 +64,10 @@ export const teachingFormatLabel: Record<TeachingFormat, string> = {
   INDIVIDUAL: "Individual lessons",
   GROUP: "Group lessons",
   BOTH: "Both",
+};
+
+export const tutorStatusLabel: Record<TutorProfileStatus, string> = {
+  ACTIVE: "Visible",
+  HIDDEN: "Hidden",
+  SUSPENDED: "Suspended",
 };

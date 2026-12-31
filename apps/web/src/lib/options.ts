@@ -26,3 +26,10 @@ export const useLanguages = () =>
 
 export const useSpecializations = () =>
   useQuery({ queryKey: ["specializations"], queryFn: api.specializations, staleTime: Infinity });
+
+export const useServiceCategories = () =>
+  useQuery({
+    queryKey: ["service-categories"],
+    queryFn: api.serviceCategories,
+    staleTime: Infinity,
+  });

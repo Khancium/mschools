@@ -1,14 +1,13 @@
 "use client";
 
 import type { CurrentAccount } from "@mschools/types";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect } from "react";
+import { Navigation } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
 import { Loading, Message } from "@/components/ui/message";
 import { signOut, useAccount } from "@/lib/account";
 import { errorMessage } from "@/lib/api";
-import { cn } from "@/lib/utils";
 
 interface AccountAreaProps {
   title: string;
@@ -60,48 +59,5 @@ export function AccountArea({ title, permission, children }: AccountAreaProps) {
         )}
       </main>
     </>
-  );
-}
-
-function Navigation({ account }: { account: CurrentAccount }) {
-  const pathname = usePathname();
-  const can = (permission: string) => account.permissions.includes(permission);
-  const isOrdinaryUser = account.roles.every((role) => role === "USER");
-  const links = [
-    { href: "/dashboard", label: "Dashboard" },
-    { href: "/profile", label: "Profile" },
-    ...(isOrdinaryUser ? [{ href: "/apply", label: "Become a tutor" }] : []),
-    ...(can("report.view") ? [{ href: "/admin", label: "Admin" }] : []),
-    ...(can("application.review") ? [{ href: "/admin/applications", label: "Applications" }] : []),
-    ...(can("user.manage") ? [{ href: "/admin/users", label: "Users" }] : []),
-    ...(can("settings.manage") ? [{ href: "/admin/settings", label: "Settings" }] : []),
-    ...(can("audit.view") ? [{ href: "/admin/audit", label: "Audit log" }] : []),
-  ];
-  return (
-    <header className="border-b">
-      <nav className="mx-auto flex w-full max-w-4xl flex-wrap items-center gap-4 px-6 py-3 text-sm">
-        <span className="font-semibold">mschools</span>
-        {links.map(({ href, label }) => {
-          const current =
-            pathname === href || (href !== "/admin" && pathname.startsWith(`${href}/`));
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={current ? "page" : undefined}
-              className={cn(
-                "text-muted-foreground hover:text-foreground",
-                current && "text-foreground",
-              )}
-            >
-              {label}
-            </Link>
-          );
-        })}
-        <Button variant="ghost" className="ml-auto" onClick={() => void signOut()}>
-          Sign out
-        </Button>
-      </nav>
-    </header>
   );
 }

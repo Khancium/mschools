@@ -84,9 +84,19 @@ export async function startSupabaseStub(identities: Omit<Identity, "metadata">[]
       return { status: 200, body: [] };
     }
     if (path.startsWith("sign/")) {
-      const token = randomUUID();
-      links.set(token, path.replace("sign/", ""));
-      return { status: 200, body: { signedURL: `/object/${path}?token=${token}` } };
+      const link = (key: string) => {
+        const token = randomUUID();
+        links.set(token, key);
+        return `/object/sign/${key}?token=${token}`;
+      };
+      const key = path.replace("sign/", "");
+      const { paths } = JSON.parse(content.toString()) as { paths?: string[] };
+      return {
+        status: 200,
+        body: paths
+          ? paths.map((item) => ({ path: item, signedURL: link(`${key}/${item}`) }))
+          : { signedURL: link(key) },
+      };
     }
     files.set(path, { content, type: request.headers["content-type"] ?? "" });
     return { status: 200, body: {} };

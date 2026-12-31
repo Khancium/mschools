@@ -1,4 +1,4 @@
-import { type Database, languages, specializations } from "@mschools/database";
+import { type Database, languages, serviceCategories, specializations } from "@mschools/database";
 import { and, asc, eq } from "drizzle-orm";
 import { AppError } from "../../utils/errors.js";
 
@@ -9,12 +9,15 @@ export const listLanguages = (db: Database) =>
     .where(eq(languages.isActive, true))
     .orderBy(asc(languages.name));
 
-export const listSpecializations = (db: Database) =>
+const listLookup = (db: Database, table: typeof specializations | typeof serviceCategories) =>
   db
-    .select({ id: specializations.id, name: specializations.name })
-    .from(specializations)
-    .where(eq(specializations.isActive, true))
-    .orderBy(asc(specializations.name));
+    .select({ id: table.id, name: table.name })
+    .from(table)
+    .where(eq(table.isActive, true))
+    .orderBy(asc(table.name));
+
+export const listSpecializations = (db: Database) => listLookup(db, specializations);
+export const listServiceCategories = (db: Database) => listLookup(db, serviceCategories);
 
 export async function assertLanguage(db: Database, code: string) {
   const found = await db.$count(

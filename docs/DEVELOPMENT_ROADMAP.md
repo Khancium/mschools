@@ -2,25 +2,25 @@
 
 Phases run in order. Each one is reported and approved before the next begins. Full objectives are in section 21 of the [specification](IMPLEMENTATION_SPEC.md).
 
-| Phase | Scope                                 | Status      |
-| ----- | ------------------------------------- | ----------- |
-| 0     | Project foundation                    | Done        |
-| 1     | Database architecture                 | Done        |
-| 2     | Backend foundation and authentication | Done        |
-| 3     | User management and profiles          | Done        |
-| 4     | Tutor applications and administration | Done        |
-| 5     | Tutor profiles and services           | Not started |
-| 6     | Scheduling and booking                | Not started |
-| 7     | Courses and learning management       | Not started |
-| 8     | Notifications and automation          | Not started |
-| 9     | AI-assisted functionality             | Not started |
-| 10    | Production readiness                  | Not started |
+| Phase | Scope                                 | Status                                  |
+| ----- | ------------------------------------- | --------------------------------------- |
+| 0     | Project foundation                    | Done                                    |
+| 1     | Database architecture                 | Done                                    |
+| 2     | Backend foundation and authentication | Done                                    |
+| 3     | User management and profiles          | Done                                    |
+| 4     | Tutor applications and administration | Done                                    |
+| 5     | Tutor profiles and services           | Implemented and tested, awaiting review |
+| 6     | Scheduling and booking                | Not started                             |
+| 7     | Courses and learning management       | Not started                             |
+| 8     | Notifications and automation          | Not started                             |
+| 9     | AI-assisted functionality             | Not started                             |
+| 10    | Production readiness                  | Not started                             |
 
 Payments and video conferencing are outside the initial release.
 
 ## Next
 
-Phase 5: public tutor profiles, services with prices, and tutor search.
+Phase 6: tutor availability, lesson slots and bookings.
 
 ## Tools added later
 

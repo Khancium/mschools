@@ -8,8 +8,11 @@ export default function HomePage() {
         <h1 className="text-3xl font-semibold">mschools</h1>
         <p className="text-muted-foreground">Online tutoring and learning.</p>
       </div>
-      <div className="flex gap-3">
-        <Link href="/register" className={buttonVariants()}>
+      <div className="flex flex-wrap justify-center gap-3">
+        <Link href="/tutors" className={buttonVariants()}>
+          Find a tutor
+        </Link>
+        <Link href="/register" className={buttonVariants({ variant: "outline" })}>
           Create account
         </Link>
         <Link href="/login" className={buttonVariants({ variant: "outline" })}>

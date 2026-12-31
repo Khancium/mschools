@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { AccountArea } from "@/components/account-area";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { InputField } from "@/components/ui/field";
 import { Loading, Message } from "@/components/ui/message";
@@ -56,6 +56,14 @@ function User({ id, account }: { id: string; account: CurrentAccount }) {
           ))}
         </dl>
       </Card>
+      {data.roles.includes("TUTOR") && data.status !== "DEACTIVATED" && (
+        <Link
+          href={`/admin/tutors/${data.id}`}
+          className={buttonVariants({ variant: "outline", className: "justify-self-start" })}
+        >
+          Manage tutor profile and services
+        </Link>
+      )}
       {isSelf && (
         <p className="text-sm text-muted-foreground">You cannot change your own account here.</p>
       )}

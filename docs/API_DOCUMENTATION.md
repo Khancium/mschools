@@ -4,44 +4,52 @@ One Fastify backend serves the web application and the future Android and iOS ap
 
 ## Implemented endpoints
 
-| Method      | Path                                             | Access                | Response                                                   |
-| ----------- | ------------------------------------------------ | --------------------- | ---------------------------------------------------------- |
-| GET         | `/api/v1/health`                                 | Public                | The process is running                                     |
-| GET         | `/api/v1/health/ready`                           | Public                | The database is reachable, otherwise `503`                 |
-| GET         | `/api/v1/openapi.json`                           | Public                | OpenAPI description, generated from the route schemas      |
-| GET         | `/api/v1/languages`                              | Public                | Languages that users can choose                            |
-| GET         | `/api/v1/specializations`                        | Public                | Teaching specializations                                   |
-| POST        | `/api/v1/auth/register`                          | Valid token           | Creates the account. The email comes from the token        |
-| GET         | `/api/v1/auth/me`                                | Signed in             | Account ID, email, roles and permissions                   |
-| GET, PATCH  | `/api/v1/profiles/me`                            | Signed in             | The caller's profile                                       |
-| PUT, DELETE | `/api/v1/profiles/me/avatar`                     | Signed in             | Replaces or removes the profile picture                    |
-| GET         | `/api/v1/applications/me`                        | Signed in             | The caller's latest application, or `null`                 |
-| POST        | `/api/v1/applications`                           | `application.submit`  | Starts a draft                                             |
-| PATCH       | `/api/v1/applications/:id`                       | Applicant             | Saves part of a draft                                      |
-| POST        | `/api/v1/applications/:id/submit`                | Applicant             | Submits a complete draft                                   |
-| POST        | `/api/v1/applications/:id/withdraw`              | Applicant             | Withdraws an open application                              |
-| POST        | `/api/v1/applications/:id/info-response`         | Applicant             | Answers the reviewer's question, with `text`               |
-| POST        | `/api/v1/applications/:id/documents`             | Applicant             | Uploads a file, with `type` and `filename` in the query    |
-| DELETE      | `/api/v1/applications/:id/documents/:documentId` | Applicant             | Removes a file from a draft                                |
-| POST        | `/api/v1/applications/documents/:id/link`        | Applicant or reviewer | A download link that works for 60 seconds                  |
-| GET         | `/api/v1/users/me/overview`                      | Signed in             | Counts for the dashboard                                   |
-| DELETE      | `/api/v1/users/me`                               | Signed in             | Deletes the account and erases personal data               |
-| GET         | `/api/v1/admin/users`                            | `user.manage`         | Users, with `search`, `role`, `status` and paging          |
-| GET         | `/api/v1/admin/users/:id`                        | `user.manage`         | One user                                                   |
-| POST        | `/api/v1/admin/users/:id/suspend`                | `user.manage`         | Suspends, with a `reason`                                  |
-| POST        | `/api/v1/admin/users/:id/reactivate`             | `user.manage`         | Ends a suspension                                          |
-| GET         | `/api/v1/admin/overview`                         | `report.view`         | Counts for the admin dashboard                             |
-| GET         | `/api/v1/admin/applications`                     | `application.review`  | Submitted applications, with `search`, `status` and paging |
-| GET         | `/api/v1/admin/applications/:id`                 | `application.review`  | One application with its questions, notes and history      |
-| POST        | `/api/v1/admin/applications/:id/start-review`    | `application.review`  | Moves it to `UNDER_REVIEW`                                 |
-| POST        | `/api/v1/admin/applications/:id/notes`           | `application.review`  | Adds a note that only administrators see, with `text`      |
-| POST        | `/api/v1/admin/applications/:id/request-info`    | `application.review`  | Asks the applicant a question, with `text`                 |
-| POST        | `/api/v1/admin/applications/:id/approve`         | `application.decide`  | Approves, creates the tutor profile and grants `TUTOR`     |
-| POST        | `/api/v1/admin/applications/:id/reject`          | `application.decide`  | Rejects, with `text` as the reason the applicant sees      |
-| GET         | `/api/v1/admin/audit-logs`                       | `audit.view`          | Audit history, with `action` and paging                    |
-| GET         | `/api/v1/admin/settings`                         | `settings.manage`     | Platform settings                                          |
-| PUT         | `/api/v1/admin/settings/:key`                    | `settings.manage`     | Changes a setting, with `value`                            |
-| PUT, DELETE | `/api/v1/superadmin/users/:id/roles/:role`       | Superadmin            | Grants or revokes `ADMIN` or `SUPER_ADMIN`                 |
+| Method      | Path                                             | Access                | Response                                                                                       |
+| ----------- | ------------------------------------------------ | --------------------- | ---------------------------------------------------------------------------------------------- |
+| GET         | `/api/v1/health`                                 | Public                | The process is running                                                                         |
+| GET         | `/api/v1/health/ready`                           | Public                | The database is reachable, otherwise `503`                                                     |
+| GET         | `/api/v1/openapi.json`                           | Public                | OpenAPI description, generated from the route schemas                                          |
+| GET         | `/api/v1/languages`                              | Public                | Languages that users can choose                                                                |
+| GET         | `/api/v1/specializations`                        | Public                | Teaching specializations                                                                       |
+| GET         | `/api/v1/service-categories`                     | Public                | Categories of tutoring services                                                                |
+| GET         | `/api/v1/tutors`                                 | Public                | Tutors with an active service. Filters: `search`, `language`, `specializationId`, `categoryId` |
+| GET         | `/api/v1/tutors/:slug`                           | Public                | A public profile with services and student prices                                              |
+| GET         | `/api/v1/pricing/quote`                          | Public                | The student price for a `basePriceMinor`                                                       |
+| GET, PUT    | `/api/v1/tutor-profiles/:id`                     | Tutor or admin        | The complete profile. The ID is the tutor's account ID                                         |
+| PUT         | `/api/v1/tutor-profiles/:id/status`              | Tutor or admin        | `ACTIVE`, `HIDDEN`, or `SUSPENDED` for admins                                                  |
+| GET, POST   | `/api/v1/tutor-profiles/:id/services`            | Tutor or admin        | Lists or adds services, with base and student prices                                           |
+| PUT, DELETE | `/api/v1/services/:id`                           | Tutor or admin        | Replaces or archives a service                                                                 |
+| POST        | `/api/v1/auth/register`                          | Valid token           | Creates the account. The email comes from the token                                            |
+| GET         | `/api/v1/auth/me`                                | Signed in             | Account ID, email, roles and permissions                                                       |
+| GET, PATCH  | `/api/v1/profiles/me`                            | Signed in             | The caller's profile                                                                           |
+| PUT, DELETE | `/api/v1/profiles/me/avatar`                     | Signed in             | Replaces or removes the profile picture                                                        |
+| GET         | `/api/v1/applications/me`                        | Signed in             | The caller's latest application, or `null`                                                     |
+| POST        | `/api/v1/applications`                           | `application.submit`  | Starts a draft                                                                                 |
+| PATCH       | `/api/v1/applications/:id`                       | Applicant             | Saves part of a draft                                                                          |
+| POST        | `/api/v1/applications/:id/submit`                | Applicant             | Submits a complete draft                                                                       |
+| POST        | `/api/v1/applications/:id/withdraw`              | Applicant             | Withdraws an open application                                                                  |
+| POST        | `/api/v1/applications/:id/info-response`         | Applicant             | Answers the reviewer's question, with `text`                                                   |
+| POST        | `/api/v1/applications/:id/documents`             | Applicant             | Uploads a file, with `type` and `filename` in the query                                        |
+| DELETE      | `/api/v1/applications/:id/documents/:documentId` | Applicant             | Removes a file from a draft                                                                    |
+| POST        | `/api/v1/applications/documents/:id/link`        | Applicant or reviewer | A download link that works for 60 seconds                                                      |
+| GET         | `/api/v1/users/me/overview`                      | Signed in             | Counts for the dashboard                                                                       |
+| DELETE      | `/api/v1/users/me`                               | Signed in             | Deletes the account and erases personal data                                                   |
+| GET         | `/api/v1/admin/users`                            | `user.manage`         | Users, with `search`, `role`, `status` and paging                                              |
+| GET         | `/api/v1/admin/users/:id`                        | `user.manage`         | One user                                                                                       |
+| POST        | `/api/v1/admin/users/:id/suspend`                | `user.manage`         | Suspends, with a `reason`                                                                      |
+| POST        | `/api/v1/admin/users/:id/reactivate`             | `user.manage`         | Ends a suspension                                                                              |
+| GET         | `/api/v1/admin/overview`                         | `report.view`         | Counts for the admin dashboard                                                                 |
+| GET         | `/api/v1/admin/applications`                     | `application.review`  | Submitted applications, with `search`, `status` and paging                                     |
+| GET         | `/api/v1/admin/applications/:id`                 | `application.review`  | One application with its questions, notes and history                                          |
+| POST        | `/api/v1/admin/applications/:id/start-review`    | `application.review`  | Moves it to `UNDER_REVIEW`                                                                     |
+| POST        | `/api/v1/admin/applications/:id/notes`           | `application.review`  | Adds a note that only administrators see, with `text`                                          |
+| POST        | `/api/v1/admin/applications/:id/request-info`    | `application.review`  | Asks the applicant a question, with `text`                                                     |
+| POST        | `/api/v1/admin/applications/:id/approve`         | `application.decide`  | Approves, creates the tutor profile and grants `TUTOR`                                         |
+| POST        | `/api/v1/admin/applications/:id/reject`          | `application.decide`  | Rejects, with `text` as the reason the applicant sees                                          |
+| GET         | `/api/v1/admin/audit-logs`                       | `audit.view`          | Audit history, with `action` and paging                                                        |
+| GET         | `/api/v1/admin/settings`                         | `settings.manage`     | Platform settings                                                                              |
+| PUT         | `/api/v1/admin/settings/:key`                    | `settings.manage`     | Changes a setting, with `value`                                                                |
+| PUT, DELETE | `/api/v1/superadmin/users/:id/roles/:role`       | Superadmin            | Grants or revokes `ADMIN` or `SUPER_ADMIN`                                                     |
 
 Import `openapi.json` into Postman or Bruno to try the API.
 
@@ -66,6 +74,12 @@ Deletion is refused with `UPCOMING_BOOKINGS` while a lesson is planned, and with
 `DRAFT` → `PENDING` → `UNDER_REVIEW` → `APPROVED` or `REJECTED`. The applicant can withdraw at any point before the decision, and can apply again after a withdrawal or a rejection. A user has one open application at a time.
 
 A draft may be incomplete. Submitting checks everything, including a CV and a date of birth that makes the applicant at least 18, and lists each gap in `details`. After that the content cannot change. While a reviewer waits for an answer, the applicant can add files.
+
+## Tutors, services and prices
+
+A tutor appears in the search once the account and the profile are active and at least one service is active. The public profile leaves out contact details, private qualifications and the tutor's own prices.
+
+A service has one base price for each lesson length. The backend adds the markup from `pricing.markup_bps`, 15% by default, and rounds to a whole cent with halves rounded up. A request that contains a student price or a currency is rejected. Removing a lesson length switches it off, so existing bookings stay valid.
 
 ## Files
 
@@ -115,7 +129,6 @@ Endpoints are documented here as each phase adds them.
 
 | Group                        | Phase |
 | ---------------------------- | ----- |
-| `/tutors`, `/services`       | 5     |
 | `/availability`, `/bookings` | 6     |
 | `/courses`, `/enrollments`   | 7     |
 | `/notifications`             | 8     |

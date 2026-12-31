@@ -1,10 +1,13 @@
 import type {
   AccountStatus,
   DocumentType,
+  LanguageLevel,
+  QualificationType,
   Role,
   TutorApplicationStatus,
+  TutorProfileStatus,
 } from "@mschools/constants";
-import type { ApplicationContent } from "@mschools/validation";
+import type { ApplicationContent, TutorProfileInput } from "@mschools/validation";
 
 export type {
   AccountStatus,
@@ -186,4 +189,93 @@ export interface PlatformSetting {
   value: number;
   /** Whether the signed-in administrator may change it. */
   editable: boolean;
+}
+
+export interface ServiceCategory {
+  id: string;
+  name: string;
+}
+
+/** What the tutor edits. Older profiles can miss texts that are now required. */
+export interface TutorProfile extends Omit<
+  TutorProfileInput,
+  "biography" | "methodology" | "experienceYears"
+> {
+  id: string;
+  slug: string;
+  status: TutorProfileStatus;
+  fullName: string;
+  biography: string | null;
+  methodology: string | null;
+  experienceYears: number | null;
+}
+
+export interface PriceQuote {
+  basePriceMinor: number;
+  markupMinor: number;
+  studentPriceMinor: number;
+  currency: string;
+}
+
+/** A service as its tutor and administrators see it. */
+export interface TutorService {
+  id: string;
+  categoryId: string;
+  title: string;
+  description: string;
+  introduction: string | null;
+  currency: string;
+  isActive: boolean;
+  durations: {
+    id: string;
+    durationMinutes: number;
+    basePriceMinor: number;
+    studentPriceMinor: number;
+  }[];
+}
+
+/** A service as students see it. The tutor's own price is not included. */
+export interface PublicService {
+  id: string;
+  category: string;
+  title: string;
+  description: string;
+  introduction: string | null;
+  currency: string;
+  durations: { id: string; durationMinutes: number; studentPriceMinor: number }[];
+}
+
+export interface TaughtLanguage {
+  code: string;
+  name: string;
+  dialects: string[];
+}
+
+export interface TutorCard {
+  slug: string;
+  fullName: string;
+  avatarUrl: string | null;
+  headline: string | null;
+  countryCode: string | null;
+  experienceYears: number | null;
+  languagesTaught: TaughtLanguage[];
+  specializations: string[];
+  /** The lowest student price of any active service. */
+  fromPriceMinor: number;
+  currency: string;
+}
+
+export interface PublicTutor extends Omit<TutorCard, "fromPriceMinor" | "currency"> {
+  city: string | null;
+  biography: string | null;
+  methodology: string | null;
+  languagesSpoken: { code: string; name: string; level: LanguageLevel | null }[];
+  qualifications: {
+    type: QualificationType;
+    title: string;
+    institution: string;
+    startedOn: string | null;
+    completedOn: string | null;
+  }[];
+  services: PublicService[];
 }

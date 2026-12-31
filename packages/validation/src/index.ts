@@ -3,6 +3,8 @@ import { z } from "zod";
 import { countryCodeSchema, fullNameSchema, paginationQuerySchema, phoneSchema } from "./common.js";
 
 export * from "./applications.js";
+export * from "./money.js";
+export * from "./tutors.js";
 export { type PaginationQuery, paginationQuerySchema } from "./common.js";
 
 export const uuidSchema = z.uuid();
