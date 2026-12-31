@@ -1,0 +1,30 @@
+{
+  "name": "mschools",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "check": "turbo run lint typecheck test build --concurrency=4",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:generate": "turbo run build --filter=@mschools/constants && pnpm --filter @mschools/database generate",
+    "db:migrate": "pnpm --filter @mschools/database migrate",
+    "db:seed": "pnpm --filter @mschools/database seed",
+    "db:seed:dev": "pnpm --filter @mschools/database seed:dev",
+    "db:test": "pnpm --filter @mschools/database test:db"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.18"
+  }
+}

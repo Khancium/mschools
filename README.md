@@ -1,0 +1,66 @@
+# mschools
+
+An online tutoring marketplace and learning platform. The [specification](docs/IMPLEMENTATION_SPEC.md) is authoritative, and the [roadmap](docs/DEVELOPMENT_ROADMAP.md) shows current progress.
+
+## Getting started
+
+You need Node.js 24, pnpm 9.15 and Docker.
+
+```sh
+pnpm install
+cp .env.example .env
+pnpm db:up
+pnpm db:migrate
+pnpm db:seed:dev
+pnpm dev
+```
+
+- Web: http://localhost:3000
+- API: http://localhost:4000/api/v1/health
+
+The defaults in `.env.example` use the local Docker database. No Supabase project is needed yet.
+
+## Commands
+
+| Command                                                  | Purpose                                                 |
+| -------------------------------------------------------- | ------------------------------------------------------- |
+| `pnpm dev`                                               | Run the web app, the backend and package watchers       |
+| `pnpm check`                                             | Lint, type-check, test and build everything             |
+| `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` | Run one check                                           |
+| `pnpm format`                                            | Format the code                                         |
+| `pnpm db:up`, `pnpm db:down`                             | Start or stop the local database                        |
+| `pnpm db:generate`                                       | Generate a migration from schema changes                |
+| `pnpm db:migrate`                                        | Apply migrations to `DATABASE_DIRECT_URL`               |
+| `pnpm db:seed`                                           | Add reference data. Safe to rerun                       |
+| `pnpm db:seed:dev`                                       | Also add sample data. Local databases only              |
+| `pnpm db:test`                                           | Test the migrations and constraints. Needs `pnpm db:up` |
+
+Add `--filter @mschools/backend` after `pnpm` to run a workspace's own script.
+
+## Structure
+
+| Path                  | Purpose                                                |
+| --------------------- | ------------------------------------------------------ |
+| `apps/web`            | Next.js web application, a client of the API           |
+| `apps/backend`        | Fastify API, home of all business logic                |
+| `apps/mobile`         | Placeholder for the React Native applications          |
+| `packages/api-client` | Typed API client for web and mobile                    |
+| `packages/validation` | Shared Zod schemas                                     |
+| `packages/types`      | Shared API types                                       |
+| `packages/constants`  | Roles, statuses and API prefix                         |
+| `packages/config`     | Shared TypeScript and ESLint configuration             |
+| `database`            | Schema, migrations and seeds, used only by the backend |
+| `tests`               | End-to-end tests, added with the first web features    |
+
+## Rules
+
+- Clients never access the database. ESLint blocks database imports in the web app.
+- Permissions and prices are decided by the backend.
+- Database changes are made only through reviewed migrations.
+- Secrets stay in `.env`, which Git ignores. Values starting with `NEXT_PUBLIC_` are visible to everyone.
+
+## Documentation
+
+- [Database schema](docs/DATABASE_SCHEMA.md)
+- [Permissions](docs/PERMISSIONS.md)
+- [API](docs/API_DOCUMENTATION.md)

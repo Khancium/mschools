@@ -1,0 +1,11 @@
+node_modules
+.vscode
+dist
+.next
+.turbo
+coverage
+next-env.d.ts
+pnpm-lock.yaml
+database/migrations
+# Authoritative spec: never reformat
+docs/IMPLEMENTATION_SPEC.md

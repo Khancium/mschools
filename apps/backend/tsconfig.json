@@ -1,0 +1,10 @@
+{
+  "extends": "@mschools/config/typescript/base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "declaration": false,
+    "types": ["node"]
+  },
+  "include": ["src"]
+}
