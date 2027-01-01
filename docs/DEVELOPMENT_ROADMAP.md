@@ -2,19 +2,19 @@
 
 Phases run in order. Each one is reported and approved before the next begins. Full objectives are in section 21 of the [specification](IMPLEMENTATION_SPEC.md).
 
-| Phase | Scope                                 | Status          |
-| ----- | ------------------------------------- | --------------- |
-| 0     | Project foundation                    | Done            |
-| 1     | Database architecture                 | Done            |
-| 2     | Backend foundation and authentication | Done            |
-| 3     | User management and profiles          | Done            |
-| 4     | Tutor applications and administration | Done            |
-| 5     | Tutor profiles and services           | Done            |
-| 6     | Scheduling and booking                | Done            |
-| 7     | Courses and learning management       | Done            |
-| 8     | Notifications and automation          | Done            |
-| 9     | AI-assisted functionality             | Postponed       |
-| 10    | Production readiness                  | Awaiting review |
+| Phase | Scope                                 | Status    |
+| ----- | ------------------------------------- | --------- |
+| 0     | Project foundation                    | Done      |
+| 1     | Database architecture                 | Done      |
+| 2     | Backend foundation and authentication | Done      |
+| 3     | User management and profiles          | Done      |
+| 4     | Tutor applications and administration | Done      |
+| 5     | Tutor profiles and services           | Done      |
+| 6     | Scheduling and booking                | Done      |
+| 7     | Courses and learning management       | Done      |
+| 8     | Notifications and automation          | Done      |
+| 9     | AI-assisted functionality             | Postponed |
+| 10    | Production readiness                  | Done      |
 
 Payments and video conferencing are outside the initial release.
 
