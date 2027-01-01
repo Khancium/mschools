@@ -8,7 +8,8 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   workers: 3,
   fullyParallel: true,
-  reporter: "list",
+  // On GitHub, the reason of a failure also appears on the page of the run.
+  reporter: process.env.GITHUB_ACTIONS ? [["list"], ["github"]] : "list",
   use: {
     baseURL: WEB_URL,
     // Uses an installed browser: msedge on Windows, or set PLAYWRIGHT_CHANNEL=chrome.
