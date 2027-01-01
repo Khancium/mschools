@@ -1,5 +1,6 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { ADMIN_EMAIL, SUPER_ADMIN_EMAIL } from "./accounts.ts";
+import { test } from "./fixtures.ts";
 import { heading, registerNewUser, signIn } from "./steps.ts";
 
 const PNG = Buffer.from(

@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { ADMIN_EMAIL, PASSWORD, STUDENT_EMAIL, SUPER_ADMIN_EMAIL } from "./accounts.ts";
+import { test } from "./fixtures.ts";
 import { heading, registerNewUser, signIn } from "./steps.ts";
 
 test("registers, edits the profile, changes the password and signs back in", async ({ page }) => {

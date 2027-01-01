@@ -24,6 +24,9 @@ export function PublicNavigation() {
         <Link href="/courses" className="text-muted-foreground hover:text-foreground">
           Courses
         </Link>
+        <Link href="/become-a-tutor" className="text-muted-foreground hover:text-foreground">
+          Become a tutor
+        </Link>
         <Link href="/login" className={buttonVariants({ variant: "ghost", className: "ml-auto" })}>
           Sign in
         </Link>

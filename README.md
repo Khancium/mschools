@@ -37,6 +37,9 @@ The defaults in `.env.example` use the local Docker database. Sign-in and `pnpm 
 | `pnpm db:seed`                                           | Add reference data. Safe to rerun                                           |
 | `pnpm db:seed:dev`                                       | Also add sample data. Local databases only                                  |
 | `pnpm db:grant-super-admin <email>`                      | Make a registered account the first superadmin. Works once                  |
+| `pnpm db:backup`                                         | Save a copy of the database in `backups/`. Needs Docker                     |
+| `pnpm db:backup:check <file>`                            | Restore a copy into a temporary local database                              |
+| `pnpm db:restore <file>`                                 | Restore a copy into an empty database                                       |
 | `pnpm storage:setup`                                     | Create the private file storage in the Supabase project. Safe to rerun      |
 | `pnpm db:test`                                           | Run the database and API integration tests. Needs `pnpm db:up`              |
 | `pnpm e2e`                                               | Build the web app and run the browser tests. Needs `pnpm db:up`             |
@@ -71,3 +74,4 @@ Add `--filter @mschools/backend` after `pnpm` to run a workspace's own script.
 - [Permissions](docs/PERMISSIONS.md)
 - [API](docs/API_DOCUMENTATION.md)
 - [Notifications and automation](docs/AUTOMATION.md)
+- [Deployment and operations](docs/DEPLOYMENT.md)

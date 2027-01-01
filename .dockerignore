@@ -1,0 +1,14 @@
+# Only what the backend image needs. Secrets must never enter an image.
+**/.env
+**/.env.*
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/*.tsbuildinfo
+**/test-results
+.git
+.vscode
+apps/web/src
+backups
+docs

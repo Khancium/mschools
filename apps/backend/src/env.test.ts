@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { loadEnv } from "./env.js";
 
 const valid = {
@@ -30,4 +30,27 @@ it("needs a sender with the email key, and a secret with the webhook address", (
   expect(
     loadEnv({ ...valid, N8N_WEBHOOK_URL: url, N8N_WEBHOOK_SECRET: "a-long-enough-secret" }),
   ).toMatchObject({ N8N_WEBHOOK_URL: url });
+});
+
+describe("in production", () => {
+  const production = {
+    ...valid,
+    NODE_ENV: "production",
+    APP_URL: "https://mschools.example.com",
+    DATABASE_URL: "postgres://mschools_api.ref:pw@db.example.com:5432/db",
+  };
+
+  it("accepts a safe configuration and the port of the host", () => {
+    expect(loadEnv({ ...production, PORT: "8080" }).API_PORT).toBe(8080);
+    expect(loadEnv({ ...production, PORT: "8080", API_PORT: "4000" }).API_PORT).toBe(4000);
+  });
+
+  it.each([
+    ["APP_URL", "http://mschools.example.com"],
+    ["SUPABASE_URL", "http://project.supabase.co"],
+    ["DATABASE_URL", "postgres://postgres.ref:pw@db.example.com:5432/db"],
+  ])("refuses an unsafe %s", (name, value) => {
+    expect(() => loadEnv({ ...production, [name]: value })).toThrow(new RegExp(name));
+    expect(() => loadEnv({ ...valid, [name]: value })).not.toThrow();
+  });
 });

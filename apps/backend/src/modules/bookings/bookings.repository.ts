@@ -14,7 +14,7 @@ import {
   type BookingListQuery,
   PLATFORM_SETTINGS,
 } from "@mschools/validation";
-import { and, asc, desc, eq, gt, ilike, lte, ne, or, type SQL, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, ilike, inArray, lte, ne, or, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { isAdmin } from "../../middleware/authorize.js";
 import { escapeLike } from "../../utils/sql.js";
@@ -24,20 +24,6 @@ export type BookingRow = typeof bookings.$inferSelect;
 
 const studentProfile = alias(userProfiles, "student_profile");
 const tutorUserProfile = alias(userProfiles, "tutor_user_profile");
-const studentUser = alias(users, "student_user");
-const tutorUser = alias(users, "tutor_user");
-
-const summaryColumns = {
-  id: bookings.id,
-  bookingNumber: bookings.bookingNumber,
-  status: bookings.status,
-  startsAt: bookings.startsAt,
-  endsAt: bookings.endsAt,
-  durationMinutes: bookings.durationMinutes,
-  serviceTitle: bookings.serviceTitle,
-  studentName: studentProfile.fullName,
-  tutorName: tutorUserProfile.fullName,
-};
 
 async function listBookings(
   db: Database,
@@ -45,26 +31,35 @@ async function listBookings(
   orderBy: SQL[],
   { page, pageSize }: { page: number; pageSize: number },
 ): Promise<{ bookings: BookingSummary[]; total: number }> {
-  const [rows, counted] = await Promise.all([
+  // Names are added to one page only, and not to every booking before sorting.
+  const order = [...orderBy, asc(bookings.id)];
+  const selected = db
+    .select({ id: bookings.id })
+    .from(bookings)
+    .where(where)
+    .orderBy(...order)
+    .limit(pageSize)
+    .offset((page - 1) * pageSize)
+    .as("selected");
+  const [rows, total] = await Promise.all([
     db
-      .select(summaryColumns)
-      .from(bookings)
+      .select({
+        id: bookings.id,
+        bookingNumber: bookings.bookingNumber,
+        status: bookings.status,
+        startsAt: bookings.startsAt,
+        endsAt: bookings.endsAt,
+        durationMinutes: bookings.durationMinutes,
+        serviceTitle: bookings.serviceTitle,
+        studentName: studentProfile.fullName,
+        tutorName: tutorUserProfile.fullName,
+      })
+      .from(selected)
+      .innerJoin(bookings, eq(bookings.id, selected.id))
       .innerJoin(studentProfile, eq(studentProfile.userId, bookings.studentId))
       .innerJoin(tutorUserProfile, eq(tutorUserProfile.userId, bookings.tutorId))
-      .innerJoin(studentUser, eq(studentUser.id, bookings.studentId))
-      .innerJoin(tutorUser, eq(tutorUser.id, bookings.tutorId))
-      .where(where)
-      .orderBy(...orderBy, asc(bookings.id))
-      .limit(pageSize)
-      .offset((page - 1) * pageSize),
-    db
-      .select({ total: sql<number>`count(*)::int` })
-      .from(bookings)
-      .innerJoin(studentProfile, eq(studentProfile.userId, bookings.studentId))
-      .innerJoin(tutorUserProfile, eq(tutorUserProfile.userId, bookings.tutorId))
-      .innerJoin(studentUser, eq(studentUser.id, bookings.studentId))
-      .innerJoin(tutorUser, eq(tutorUser.id, bookings.tutorId))
-      .where(where),
+      .orderBy(...order),
+    db.$count(bookings, where),
   ]);
   return {
     bookings: rows.map((row) => ({
@@ -72,7 +67,7 @@ async function listBookings(
       startsAt: row.startsAt.toISOString(),
       endsAt: row.endsAt.toISOString(),
     })),
-    total: counted[0]?.total ?? 0,
+    total,
   };
 }
 
@@ -98,14 +93,19 @@ export function listOwnBookings(db: Database, userId: string, query: BookingList
 export function listAllBookings(db: Database, query: AdminBookingListQuery) {
   const { search, status } = query;
   const pattern = search && `%${escapeLike(search)}%`;
+  const people =
+    pattern &&
+    db
+      .select({ id: users.id })
+      .from(users)
+      .innerJoin(userProfiles, eq(userProfiles.userId, users.id))
+      .where(or(ilike(userProfiles.fullName, pattern), ilike(users.email, pattern)));
   const where = and(
     status && eq(bookings.status, status),
-    pattern
+    people
       ? or(
-          ilike(studentProfile.fullName, pattern),
-          ilike(tutorUserProfile.fullName, pattern),
-          ilike(studentUser.email, pattern),
-          ilike(tutorUser.email, pattern),
+          inArray(bookings.studentId, people),
+          inArray(bookings.tutorId, people),
           eq(sql`${bookings.bookingNumber}::text`, search!),
         )
       : undefined,
