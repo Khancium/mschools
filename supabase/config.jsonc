@@ -1,0 +1,23 @@
+{
+  // Sign-in and file storage for development on this computer. Production uses the online
+  // project, whose settings are in docs/DEPLOYMENT.md. This file never changes that project.
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "mschools",
+  "api": { "port": 54321 },
+  // The tables of mschools are in the database of docker-compose.yml, and not in this one.
+  "db": { "port": 54322, "major_version": 17, "seed": { "enabled": false } },
+  // Shows every email at http://127.0.0.1:54324. Nothing is really sent.
+  "local_smtp": { "enabled": true, "port": 54324 },
+  "auth": {
+    "site_url": "http://localhost:3000",
+    "additional_redirect_urls": ["http://localhost:*/**"],
+    "rate_limit": { "email_sent": 1000 },
+    "email": { "enable_confirmations": true },
+  },
+  "storage": { "enabled": true, "file_size_limit": "50MiB" },
+  // mschools does not use these. Without them, the rest starts faster and needs less memory.
+  "realtime": { "enabled": false },
+  "studio": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false },
+}

@@ -24,6 +24,7 @@ export default defineConfig({
     url: WEB_URL,
     timeout: 180_000,
     env: {
+      APP_URL: WEB_URL,
       NEXT_DIST_DIR: ".next/e2e",
       NEXT_PUBLIC_API_URL: API_URL,
       SUPABASE_URL: AUTH_URL,
