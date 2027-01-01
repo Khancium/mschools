@@ -12,6 +12,7 @@ import { and, asc, eq, gt, inArray, lt, lte, notExists, sql } from "drizzle-orm"
 import type { FastifyBaseLogger } from "fastify";
 import type { SendAutomationEvent } from "../../services/automation.js";
 import { describeError, nextAttempt } from "../../services/delivery.js";
+import type { ErrorReporter } from "../../services/error-reporting.js";
 import type { SendEmail } from "../../services/mailer.js";
 import { renderEmail } from "./email-template.js";
 import { bookingReminder } from "./events.js";
@@ -27,6 +28,7 @@ const KEEP_SENT_EVENTS_MS = 30 * 24 * HOUR;
 
 export interface WorkerDependencies {
   db: Database;
+  reporter?: ErrorReporter | undefined;
   log: Pick<FastifyBaseLogger, "error" | "warn">;
   /** Origin of the web app, for links in emails. */
   webOrigin: string;
@@ -223,7 +225,8 @@ export async function runWorker(dependencies: WorkerDependencies) {
     try {
       await step(dependencies);
     } catch (error) {
-      dependencies.log.error(error, "Background work failed");
+      dependencies.log.error({ err: error }, "Background work failed");
+      dependencies.reporter?.report(error, { route: `worker ${step.name}` });
     }
   }
 }

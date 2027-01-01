@@ -13,7 +13,15 @@ export function createDatabase(connectionString: string) {
   if (!isLocalDatabase(connectionString) && !["require", "verify-full"].includes(sslMode ?? "")) {
     throw new Error("A remote database connection string must set sslmode. See .env.example");
   }
-  const pool = new Pool({ connectionString });
+  const pool = new Pool({
+    connectionString,
+    // Supabase limits the connections of a project, so each process uses few.
+    max: 10,
+    // Fail instead of waiting forever for a database that is down or overloaded.
+    connectionTimeoutMillis: 10_000,
+    statement_timeout: 30_000,
+    idle_in_transaction_session_timeout: 60_000,
+  });
   // An idle connection can drop at any time. The pool replaces it.
   pool.on("error", (error) => console.error("Idle database connection failed:", error.message));
   return { db: drizzle(pool, { schema }), close: () => pool.end() };

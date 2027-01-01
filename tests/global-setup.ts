@@ -35,6 +35,9 @@ export default async function globalSetup() {
       EMAIL_FROM: "",
       N8N_WEBHOOK_URL: "",
       N8N_WEBHOOK_SECRET: "",
+      SENTRY_DSN: "",
+      // All tests share one address.
+      REQUESTS_PER_MINUTE: "100000",
       SUPABASE_URL: AUTH_URL,
       SUPABASE_SERVICE_ROLE_KEY: "sb_secret_e2e_stand_in",
     },

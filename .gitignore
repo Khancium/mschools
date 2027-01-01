@@ -20,5 +20,8 @@ Thumbs.db
 supabase/.temp/
 supabase/.branches/
 
+# Copies of the database contain personal data
+backups/
+
 # Personal editor settings
 .vscode/

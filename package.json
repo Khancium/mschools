@@ -23,6 +23,9 @@
     "db:seed:dev": "pnpm --filter @mschools/database seed:dev",
     "db:test": "turbo run test:db",
     "db:api-login": "pnpm --filter @mschools/database setup:api-login",
+    "db:backup": "pnpm --filter @mschools/database backup",
+    "db:backup:check": "pnpm --filter @mschools/database backup:check",
+    "db:restore": "pnpm --filter @mschools/database restore",
     "db:grant-super-admin": "pnpm --filter @mschools/database grant:super-admin",
     "e2e": "turbo run e2e",
     "storage:setup": "pnpm --filter @mschools/backend setup:storage"

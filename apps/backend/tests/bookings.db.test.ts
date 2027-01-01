@@ -233,7 +233,8 @@ describe("slots", () => {
   it("keeps the minimum notice and the booking window", async () => {
     await setAvailability({ minNoticeMinutes: 4 * 1440, maxAdvanceDays: 5 });
     expect(await slots(nine, nine + 8 * HOUR)).toEqual([]);
-    expect(await slots(nine + DAY, nine + DAY + 8 * HOUR)).not.toEqual([]);
+    // Two days, because the notice can end after the last lesson of the first one.
+    expect(await slots(nine + DAY, nine + 2 * DAY + 8 * HOUR)).not.toEqual([]);
     expect(await slots(nine + 4 * DAY, nine + 5 * DAY)).toEqual([]);
   });
 

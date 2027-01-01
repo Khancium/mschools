@@ -11,6 +11,7 @@ import {
 } from "fastify-type-provider-zod";
 import { createAuthenticate, createIdentify } from "./middleware/authenticate.js";
 import { registerErrorHandling } from "./middleware/error-handler.js";
+import { addSecurityHeaders, limitRequests } from "./middleware/protection.js";
 import { adminRoutes } from "./modules/admin/admin.routes.js";
 import { adminApplicationRoutes } from "./modules/applications/admin-applications.routes.js";
 import { applicationRoutes } from "./modules/applications/applications.routes.js";
@@ -29,6 +30,7 @@ import { serviceRoutes } from "./modules/services/services.routes.js";
 import { tutorRoutes } from "./modules/tutors/tutors.routes.js";
 import { adminUserRoutes } from "./modules/users/admin-users.routes.js";
 import { userRoutes } from "./modules/users/users.routes.js";
+import type { ErrorReporter } from "./services/error-reporting.js";
 import type { FileStorage } from "./services/file-storage.js";
 import type { DeleteIdentity } from "./services/supabase-admin.js";
 
@@ -39,6 +41,12 @@ export interface AppDependencies {
   storage: FileStorage;
   /** Browser origin allowed to call the API. */
   webOrigin: string;
+  /** For unexpected errors, next to the log. */
+  reporter?: ErrorReporter | undefined;
+  /** Proxies in front of the backend. Their headers then give the address of the client. */
+  trustedProxies?: number;
+  /** From one address. Leave out for no limit. */
+  requestsPerMinute?: number;
   logger?: FastifyServerOptions["logger"];
 }
 
@@ -48,12 +56,22 @@ export function buildApp({
   deleteIdentity,
   storage,
   webOrigin,
+  reporter,
+  trustedProxies = 0,
+  requestsPerMinute,
   logger = false,
 }: AppDependencies) {
-  const app = Fastify({ logger }).withTypeProvider<ZodTypeProvider>();
+  const app = Fastify({
+    logger,
+    // Counted from the backend outwards. What clients claim beyond that is ignored.
+    trustProxy: (_address, hop) => hop < trustedProxies,
+    // Slow senders cannot hold a connection forever. Uploads take up to 20 MB.
+    requestTimeout: 120_000,
+  }).withTypeProvider<ZodTypeProvider>();
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
-  registerErrorHandling(app);
+  registerErrorHandling(app, reporter);
+  addSecurityHeaders(app);
 
   app.decorateRequest("identity", null);
   app.decorateRequest("account", null);
@@ -65,6 +83,7 @@ export function buildApp({
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     allowedHeaders: ["authorization", "content-type"],
   });
+  if (requestsPerMinute) limitRequests(app, requestsPerMinute);
   app.register(swagger, {
     openapi: {
       info: { title: "mschools API", version: "1.0.0" },

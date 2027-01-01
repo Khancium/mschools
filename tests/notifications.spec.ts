@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { ADMIN_EMAIL } from "./accounts.ts";
+import { test } from "./fixtures.ts";
 import { heading, registerNewUser, signIn } from "./steps.ts";
 
 test("a user reads notifications, chooses emails and receives an announcement", async ({

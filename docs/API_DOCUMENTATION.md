@@ -176,31 +176,33 @@ Emails follow separately. `bookings`, `courses` and `announcements` can be switc
 | 403    | Not permitted, or account not active                               |
 | 404    | Not found, or hidden from the caller                               |
 | 409    | Conflict, such as a slot already taken or an invalid status change |
+| 429    | Too many requests from one address                                 |
 | 500    | Unexpected error, without internal details                         |
 | 503    | The database or the sign-in service is unavailable                 |
 
 Common error codes:
 
-| Code                                    | Meaning                                               |
-| --------------------------------------- | ----------------------------------------------------- |
-| `VALIDATION_ERROR`                      | Invalid input. `details` lists each field             |
-| `UNAUTHENTICATED`                       | Missing, invalid or expired token                     |
-| `ACCOUNT_NOT_REGISTERED`                | Valid token, but no mschools account yet              |
-| `ACCOUNT_INACTIVE`                      | Suspended or deactivated account                      |
-| `FORBIDDEN`                             | Missing permission                                    |
-| `CONFLICT`                              | Conflicts with an existing record                     |
-| `INVALID_STATUS`                        | The step is not possible in the current status        |
-| `SLOT_UNAVAILABLE`                      | The time is taken or outside the tutor's availability |
-| `STUDENT_BUSY`                          | The student already has a lesson at that time         |
-| `TRIAL_USED`                            | The student already had a free trial with this tutor  |
-| `PRICE_CHANGED`                         | The price differs from the one the student saw        |
-| `CANCELLATION_TOO_LATE`                 | Less than the cancellation notice remains             |
-| `LESSON_NOT_STARTED`, `LESSON_NOT_OVER` | Too early to report the outcome                       |
-| `TOO_MANY_EXCEPTIONS`                   | The tutor has 100 upcoming exceptions                 |
-| `COURSE_EMPTY`                          | A published course needs at least one lesson          |
-| `LIMIT_REACHED`                         | Too many courses, modules, lessons or materials       |
-| `NOT_ENROLLED`                          | The lesson is open to enrolled students only          |
-| `ENROLLMENT_REVOKED`                    | The tutor or an administrator removed the access      |
+| Code                                    | Meaning                                                                    |
+| --------------------------------------- | -------------------------------------------------------------------------- |
+| `RATE_LIMITED`                          | Too many requests. Try again after the seconds in the `retry-after` header |
+| `VALIDATION_ERROR`                      | Invalid input. `details` lists each field                                  |
+| `UNAUTHENTICATED`                       | Missing, invalid or expired token                                          |
+| `ACCOUNT_NOT_REGISTERED`                | Valid token, but no mschools account yet                                   |
+| `ACCOUNT_INACTIVE`                      | Suspended or deactivated account                                           |
+| `FORBIDDEN`                             | Missing permission                                                         |
+| `CONFLICT`                              | Conflicts with an existing record                                          |
+| `INVALID_STATUS`                        | The step is not possible in the current status                             |
+| `SLOT_UNAVAILABLE`                      | The time is taken or outside the tutor's availability                      |
+| `STUDENT_BUSY`                          | The student already has a lesson at that time                              |
+| `TRIAL_USED`                            | The student already had a free trial with this tutor                       |
+| `PRICE_CHANGED`                         | The price differs from the one the student saw                             |
+| `CANCELLATION_TOO_LATE`                 | Less than the cancellation notice remains                                  |
+| `LESSON_NOT_STARTED`, `LESSON_NOT_OVER` | Too early to report the outcome                                            |
+| `TOO_MANY_EXCEPTIONS`                   | The tutor has 100 upcoming exceptions                                      |
+| `COURSE_EMPTY`                          | A published course needs at least one lesson                               |
+| `LIMIT_REACHED`                         | Too many courses, modules, lessons or materials                            |
+| `NOT_ENROLLED`                          | The lesson is open to enrolled students only                               |
+| `ENROLLMENT_REVOKED`                    | The tutor or an administrator removed the access                           |
 
 ## Shared client
 

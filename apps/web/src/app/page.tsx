@@ -15,6 +15,9 @@ export default function HomePage() {
         <Link href="/courses" className={buttonVariants({ variant: "outline" })}>
           Browse courses
         </Link>
+        <Link href="/become-a-tutor" className={buttonVariants({ variant: "outline" })}>
+          Become a tutor
+        </Link>
         <Link href="/register" className={buttonVariants({ variant: "outline" })}>
           Create account
         </Link>

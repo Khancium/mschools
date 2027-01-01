@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { ADMIN_EMAIL, TUTOR_EMAIL } from "./accounts.ts";
+import { test } from "./fixtures.ts";
 import { heading, registerNewUser, signIn } from "./steps.ts";
 
 // One tutor is shared, so these journeys run in order.
@@ -133,8 +134,9 @@ test("a student books and cancels a lesson in their own time zone", async ({ pag
   const visitor = await (await browser.newContext()).newPage();
   await visitor.goto("/tutors/sample-tutor");
   await visitor.getByRole("link", { name: /Book 60 minutes/ }).click();
-  const firstDay = await visitor.getByRole("region").first().getAttribute("aria-label");
-  const visitorDay = visitor.getByRole("region", { name: firstDay ?? "" });
+  // Depending on the time of the test run, the notice cuts off a part of the first day.
+  const secondDay = await visitor.getByRole("region").nth(1).getAttribute("aria-label");
+  const visitorDay = visitor.getByRole("region", { name: secondDay ?? "" });
   await visitorDay.getByRole("button", { name: "11:00" }).click();
   await expect(visitor.getByRole("heading", { name: "Sign in to book" })).toBeVisible();
 
@@ -143,7 +145,7 @@ test("a student books and cancels a lesson in their own time zone", async ({ pag
   await student.goto("/tutors/sample-tutor");
   await student.getByRole("link", { name: /Book 60 minutes/ }).click();
   await expect(student.getByText("Times are shown in Asia/Karachi.")).toBeVisible();
-  const day = student.getByRole("region").first();
+  const day = student.getByRole("region").nth(1);
   await expect(day.getByRole("button")).toHaveText(["11:00", "11:30", "12:00"]);
   await day.getByRole("button", { name: "11:00" }).click();
   await student.getByLabel("Message to the tutor (optional)").fill("I need help with interviews.");
@@ -181,15 +183,15 @@ test("a day off removes lesson times, and an admin cancels a booking", async ({
   await student.goto("/tutors/sample-tutor");
   await student.getByRole("link", { name: /Book 60 minutes/ }).click();
   const days = student.getByRole("region");
-  const firstDay = (await days.first().getAttribute("aria-label")) ?? "";
-  await days.first().getByRole("button", { name: "11:00" }).click();
+  const bookedDay = (await days.nth(1).getAttribute("aria-label")) ?? "";
+  await days.nth(1).getByRole("button", { name: "11:00" }).click();
   await student.getByRole("button", { name: "Confirm booking" }).click();
   await expect(student.getByRole("heading", { name: /: Confirmed/ })).toBeVisible();
 
   const tutor = await (await browser.newContext()).newPage();
   await signIn(tutor, TUTOR_EMAIL);
   await tutor.getByRole("link", { name: "Availability" }).click();
-  const [, dayNumber, month, year] = firstDay.replace(",", "").split(" ");
+  const [, dayNumber, month, year] = bookedDay.replace(",", "").split(" ");
   const date = new Date(`${dayNumber} ${month} ${year} UTC`).toISOString().slice(0, 10);
   await tutor.getByLabel("First day").fill(date);
   await tutor.getByRole("button", { name: "Add change" }).click();
@@ -198,7 +200,7 @@ test("a day off removes lesson times, and an admin cancels a booking", async ({
   await visitor.goto("/tutors/sample-tutor");
   await visitor.getByRole("link", { name: /Book 60 minutes/ }).click();
   await expect(visitor.getByRole("region").first()).toBeVisible();
-  await expect(visitor.getByRole("region", { name: firstDay })).toHaveCount(0);
+  await expect(visitor.getByRole("region", { name: bookedDay })).toHaveCount(0);
 
   await signIn(page, ADMIN_EMAIL);
   page.on("dialog", (dialog) => void dialog.accept());

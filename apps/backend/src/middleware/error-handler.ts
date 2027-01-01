@@ -1,6 +1,7 @@
 import type { ApiErrorBody } from "@mschools/types";
 import type { FastifyError, FastifyInstance } from "fastify";
 import { hasZodFastifySchemaValidationErrors } from "fastify-type-provider-zod";
+import type { ErrorReporter } from "../services/error-reporting.js";
 import { AppError, notFound } from "../utils/errors.js";
 
 const UNIQUE_VIOLATION = "23505";
@@ -39,10 +40,17 @@ function toAppError(error: FastifyError): AppError | undefined {
   return undefined;
 }
 
-export function registerErrorHandling(app: FastifyInstance) {
+export function registerErrorHandling(app: FastifyInstance, reporter?: ErrorReporter) {
   app.setErrorHandler<FastifyError>((error, request, reply) => {
     let known = toAppError(error);
-    if (!known || known.statusCode >= 500) request.log.error({ err: error }, "Request failed");
+    if (!known || known.statusCode >= 500) {
+      request.log.error({ err: error }, "Request failed");
+      reporter?.report(error, {
+        requestId: request.id,
+        method: request.method,
+        route: request.routeOptions.url ?? "unknown",
+      });
+    }
     known ??= new AppError(500, "INTERNAL_ERROR", "Something went wrong");
 
     const { code, message, details } = known;
