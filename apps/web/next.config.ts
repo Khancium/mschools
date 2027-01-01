@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants.js";
 
 // The monorepo keeps one .env at its root; Next.js only looks in this folder.
 const root = path.resolve(import.meta.dirname, "../..");
@@ -19,12 +20,18 @@ function publishableKey(): string {
   return key;
 }
 
-const { NEXT_PUBLIC_API_URL, SUPABASE_URL, NEXT_PUBLIC_SENTRY_DSN, VERCEL } = process.env;
+const { NEXT_PUBLIC_API_URL, SUPABASE_URL, NEXT_PUBLIC_SENTRY_DSN, APP_URL } = process.env;
 
-// These values are fixed during the build, so a mistake would reach every visitor.
-if (VERCEL) {
+/**
+ * These values are fixed during the build, so a mistake would reach every visitor. Only a
+ * build for this computer, where APP_URL is a local address, may use others.
+ */
+function checkPublicValues() {
+  if (APP_URL && ["localhost", "127.0.0.1"].includes(new URL(APP_URL).hostname)) return;
   for (const [name, value] of Object.entries({ NEXT_PUBLIC_API_URL, SUPABASE_URL })) {
-    if (!value?.startsWith("https://")) throw new Error(`${name} must be an https address`);
+    if (!value?.startsWith("https://")) {
+      throw new Error(`${name} must be an https address. For a local build, copy .env.example`);
+    }
   }
   if (!publishableKey()) throw new Error("SUPABASE_ANON_KEY is not set");
 }
@@ -75,4 +82,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default function config(phase: string) {
+  if (phase === PHASE_PRODUCTION_BUILD) checkPublicValues();
+  return nextConfig;
+}
