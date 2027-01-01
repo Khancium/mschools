@@ -7,15 +7,15 @@
 | Database, sign-in, files | Supabase                             | Migrations from `database/migrations`                   |
 | Email, events, errors    | Resend, n8n and Sentry, all optional | See [AUTOMATION.md](AUTOMATION.md) and Error monitoring |
 
-Use separate Supabase projects, passwords and keys for local work, staging and production. Deploy to staging first, and never copy production data to it.
+Development uses the local Supabase, so one online project is enough. Add a second one for staging when the plan allows it. Never use production data for development.
 
 ## First deployment
 
 ### 1. Supabase
 
-1. Create the project. Choose a region near the users, and the same region for the backend.
-2. On your computer, put the values of the new project in `.env` as `.env.example` describes. Choose a new password for `mschools_api`.
-3. Run `pnpm db:migrate`, `pnpm db:api-login`, `pnpm db:seed` and `pnpm storage:setup`. Never run `pnpm db:seed:dev` here.
+1. Use the existing project, or create one. Choose a region near the users, and the same region for the backend.
+2. On your computer, create the file `.env.production` next to `.env`. Git ignores it. It needs `DATABASE_URL`, `DATABASE_DIRECT_URL`, `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` of the online project, in the form that `.env.example` describes.
+3. Run `pnpm production db:migrate`, `pnpm production db:api-login`, `pnpm production db:seed` and `pnpm production storage:setup`. All can be repeated safely.
 4. Under Authentication, set the Site URL to the address of the web app, and add `https://<web address>/**` to the redirect URLs.
 5. Set up an SMTP server under Authentication. Supabase's own email service is for testing only and sends very few emails. A Hostinger mailbox such as `no-reply@example.com` works for the start. Its daily limit depends on the plan, so use Resend when more people register.
 6. Keep email confirmation on, and turn on the protection against leaked passwords if the plan includes it.
@@ -78,12 +78,12 @@ The values become part of the build, so deploy again after a change. The backend
 
 ### 4. First administrator
 
-Register in the web app, then run `pnpm db:grant-super-admin <email>` with the production values in `.env`. It works once. Then put the local values back in `.env`.
+Register in the web app, then run `pnpm production db:grant-super-admin <email>`. It works once, and refuses when a superadmin exists.
 
 ## Updates
 
 1. The checks on GitHub must pass: code, integration, browser and image.
-2. If there is a new migration, run `pnpm db:backup`, then `pnpm db:migrate`, before the new backend starts. Migrations are never run automatically.
+2. If there is a new migration, run `pnpm production db:backup`, then `pnpm production db:migrate`, before the new backend starts. Migrations are never run automatically.
 3. Merge to `main`. Railway and Hostinger deploy it.
 4. Check `/api/v1/health/ready`, sign in, and look at the log for errors.
 
@@ -94,7 +94,7 @@ To go back, redeploy the previous version on Railway, and use Roll back under De
 | Data                     | How                                                                                                                                   |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
 | Database                 | Supabase makes daily backups on the Pro plan and keeps them for 7 days. The Free plan has none. Point-in-time recovery costs extra    |
-| Second copy              | `pnpm db:backup`, weekly and before each migration. It needs Docker and writes to `backups/`, which Git ignores                       |
+| Second copy              | `pnpm production db:backup`, weekly and before each migration. It needs Docker and writes to `backups/`, which Git ignores            |
 | Accounts and passwords   | In Supabase Auth. Only Supabase's own backups include them                                                                            |
 | CVs, pictures, materials | In Supabase Storage. No database backup includes them. Copy the buckets separately, for example with the Supabase CLI or an S3 client |
 
@@ -102,7 +102,9 @@ A backup contains personal data. Keep it encrypted, outside the computer that ma
 
 - **Check a copy:** `pnpm db:backup:check backups/<file>` restores it into a temporary local database and shows the number of rows. Do this monthly. It needs `pnpm db:up`.
 - **Restore everything:** prefer Supabase's own backup, because it also holds the accounts.
-- **Restore into a new project:** set `DATABASE_DIRECT_URL` and `DATABASE_URL` to it, then run `pnpm db:restore backups/<file>` and `pnpm db:api-login`. It refuses a database that already has tables. Users need an account with the same ID in Supabase Auth, so move those as well.
+- **Restore into a new project:** put its values in `.env.production`, then run `pnpm production db:restore backups/<file>` and `pnpm production db:api-login`. It refuses a database that already has tables. Users need an account with the same ID in Supabase Auth, so move those as well.
+
+**On the Free plan of Supabase** the weekly copy is the only backup of the database, and nothing covers the accounts in Supabase Auth. The database can hold 500 MB. Supabase pauses a project with too little activity for a week, which the running backend normally prevents. Move to the Pro plan when tutors and students depend on the platform.
 
 ## Error monitoring and logs
 
@@ -127,7 +129,7 @@ A local test with 1,000 tutors, 21,000 users, 100,000 lessons and 300,000 notifi
 
 **Before the launch**
 
-- [ ] Staging and production have their own projects, keys and passwords.
+- [ ] `.env` on every developer's computer points to the local Supabase, and not to production.
 - [ ] `pnpm db:seed:dev` was never run on production.
 - [ ] Registration, password reset and the confirmation email work with the real addresses.
 - [ ] A CV can be uploaded, and its link stops working after some minutes.
@@ -140,7 +142,7 @@ A local test with 1,000 tutors, 21,000 users, 100,000 lessons and 300,000 notifi
 **Every week**
 
 - [ ] Look at new errors, failed emails and waiting tutor applications.
-- [ ] Run `pnpm db:backup` and store the copy.
+- [ ] Run `pnpm production db:backup` and store the copy.
 
 **Every month**
 
@@ -150,5 +152,5 @@ A local test with 1,000 tutors, 21,000 users, 100,000 lessons and 300,000 notifi
 
 **If a key leaks**
 
-1. Create a new key at the service and set it on the host. For the database, choose a new password in `DATABASE_URL` and run `pnpm db:api-login`.
+1. Create a new key at the service and set it on the host. For the database, choose a new password in `DATABASE_URL` and run `pnpm production db:api-login`.
 2. Revoke the old key, and check the audit log and the logs of the service.

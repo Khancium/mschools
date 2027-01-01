@@ -10,6 +10,7 @@ You need Node.js 24, pnpm 9.15 and Docker.
 pnpm install
 cp .env.example .env
 pnpm db:up
+pnpm supabase:up
 pnpm db:migrate
 pnpm db:api-login
 pnpm db:seed:dev
@@ -17,10 +18,14 @@ pnpm storage:setup
 pnpm dev
 ```
 
+Before `pnpm storage:setup`, copy the publishable and the secret key that `pnpm supabase:status` shows into `.env`.
+
 - Web: http://localhost:3000
 - API: http://localhost:4000/api/v1/health
 
-The defaults in `.env.example` use the local Docker database. Sign-in and `pnpm storage:setup` also need `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` from a Supabase project.
+Everything runs in Docker on your computer: `pnpm db:up` starts the database of mschools, and `pnpm supabase:up` the sign-in and the file storage. The first start downloads about 1 GB or more. All emails appear at http://127.0.0.1:54324 and are never really sent. To see the admin pages, register and run `pnpm db:grant-super-admin <email>`.
+
+The local Supabase has publicly known keys and accepts connections from your network. Use invented data only.
 
 ## Commands
 
@@ -31,6 +36,9 @@ The defaults in `.env.example` use the local Docker database. Sign-in and `pnpm 
 | `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` | Run one check                                                               |
 | `pnpm format`                                            | Format the code                                                             |
 | `pnpm db:up`, `pnpm db:down`                             | Start or stop the local database                                            |
+| `pnpm supabase:up`, `pnpm supabase:down`                 | Start or stop the local sign-in and file storage                            |
+| `pnpm supabase:status`                                   | Show the local addresses and keys                                           |
+| `pnpm production <command>`                              | Run a database or storage command with `.env.production`                    |
 | `pnpm db:generate`                                       | Generate a migration from schema changes                                    |
 | `pnpm db:migrate`                                        | Apply migrations to `DATABASE_DIRECT_URL`                                   |
 | `pnpm db:api-login`                                      | Let the backend's database role sign in with the password in `DATABASE_URL` |
